@@ -96,7 +96,7 @@ class ImportGoodreadsMultilineNotes(TestCase):
 
 
 class ParseRating(TestCase):
-    """Test mapping of Goodreads 1-5 ratings onto Yamtrack's 0-10 scale."""
+    """Test mapping of Goodreads 1-5 ratings onto MUDB's 0-10 scale."""
 
     def setUp(self):
         """Create user and importer for the tests."""
@@ -132,7 +132,7 @@ class ParseRating(TestCase):
 
 
 class DetermineStatus(TestCase):
-    """Test mapping of Goodreads exclusive shelves to Yamtrack statuses."""
+    """Test mapping of Goodreads exclusive shelves to MUDB statuses."""
 
     def setUp(self):
         """Create user and importer for the tests."""
@@ -213,7 +213,7 @@ class ImportGoodreadsProviderErrors(TestCase):
 
 
 class ImportGoodreadsNewMode(TestCase):
-    """Test that "new" mode only imports what is missing from Yamtrack."""
+    """Test that "new" mode only imports what is missing from MUDB."""
 
     def setUp(self):
         """Create user and an existing planned book for the tests."""
@@ -270,7 +270,7 @@ class ImportGoodreadsNewMode(TestCase):
         self.assertEqual(timezone.localdate(book.end_date), date(2024, 5, 1))
 
     def test_existing_values_are_kept(self):
-        """The status and score tracked in Yamtrack are not overwritten."""
+        """The status and score tracked in MUDB are not overwritten."""
         Book.objects.filter(user=self.user).update(
             status=Status.PAUSED.value,
             score=5,

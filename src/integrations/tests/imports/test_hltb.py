@@ -82,7 +82,7 @@ class ImportHowLongToBeatMultilineNotes(TestCase):
 
 
 class ImportHowLongToBeatNewMode(TestCase):
-    """Test that "new" mode only imports what is missing from Yamtrack."""
+    """Test that "new" mode only imports what is missing from MUDB."""
 
     def setUp(self):
         """Create user and an existing game for the tests."""

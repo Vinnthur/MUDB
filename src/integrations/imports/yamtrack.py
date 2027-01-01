@@ -60,7 +60,7 @@ class YamtrackImporter:
             self.existing_seasons = helpers.get_existing_seasons(user)
             self.existing_watches = helpers.get_existing_watches(user)
             # Each row of the file is a single entry, so rows are matched to the
-            # entries already in Yamtrack instead of to the media
+            # entries already in MUDB instead of to the media
             self.existing_entries = helpers.get_existing_entries(
                 user,
                 [
@@ -90,7 +90,7 @@ class YamtrackImporter:
         self.bulk_media = defaultdict(list)
 
         logger.info(
-            "Initialized Yamtrack CSV importer for user %s with mode %s",
+            "Initialized MUDB CSV importer for user %s with mode %s",
             user.username,
             mode,
         )
@@ -235,7 +235,7 @@ class YamtrackImporter:
             logger.error(error_msg)
 
     def _sync_existing(self, media_type, instance):
-        """Sync the media of the row already in Yamtrack, return if it exists."""
+        """Sync the media of the row already in MUDB, return if it exists."""
         item = instance.item
         source = item.source
         media_id = str(item.media_id)
@@ -274,7 +274,7 @@ class YamtrackImporter:
         return True
 
     def _is_existing_episode(self, episode):
-        """Return whether the watch of an episode is already in Yamtrack."""
+        """Return whether the watch of an episode is already in MUDB."""
         item = episode.item
         watch_key = helpers.get_watch_key(
             MediaTypes.EPISODE.value,
@@ -297,12 +297,12 @@ class YamtrackImporter:
         return False
 
     def _match_existing_entry(self, media_type, instance):
-        """Match the entry of the row to one already in Yamtrack.
+        """Match the entry of the row to one already in MUDB.
 
         The row is the same entry as one that ended at around the same date, or
-        else as one still open in Yamtrack, or else as one with the same status
+        else as one still open in MUDB, or else as one with the same status
         where only one of them has an end date. Each entry is matched only once,
-        so rows left unmatched are repeats missing from Yamtrack.
+        so rows left unmatched are repeats missing from MUDB.
         """
         item = instance.item
         entries = self.existing_entries.get(

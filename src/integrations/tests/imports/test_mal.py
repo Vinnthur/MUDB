@@ -94,7 +94,7 @@ class ImportMAL(TestCase):
 
 
 class ImportMALNewMode(TestCase):
-    """Test that "new" mode only imports what is missing from Yamtrack."""
+    """Test that "new" mode only imports what is missing from MUDB."""
 
     def setUp(self):
         """Create user for the tests."""
@@ -150,7 +150,7 @@ class ImportMALNewMode(TestCase):
         self.assertEqual(imported_counts, {})
 
     def test_existing_anime_keeps_tracked_values(self):
-        """The status and score set in Yamtrack are not overwritten."""
+        """The status and score set in MUDB are not overwritten."""
         item = Item.objects.create(
             media_id="1",
             source=Sources.MAL.value,
@@ -285,7 +285,7 @@ class ImportMALNewMode(TestCase):
         )
 
     def test_missing_repeats_are_added(self):
-        """Repeats finished outside Yamtrack are added as completed entries."""
+        """Repeats finished outside MUDB are added as completed entries."""
         self.run_import(self.anime("watching", 10))
 
         self.run_import(self.anime("completed", 26, rewatched=2))

@@ -240,7 +240,7 @@ class ImportSimkl(TestCase):
 
 
 class ImportSimklNewMode(TestCase):
-    """Test that "new" mode only imports what is missing from Yamtrack."""
+    """Test that "new" mode only imports what is missing from MUDB."""
 
     TV_METADATA = {
         "title": "Breaking Bad",
@@ -469,6 +469,6 @@ class ImportSimklNewMode(TestCase):
         self.assertEqual(anime.end_date, datetime(2023, 3, 1, 0, 0, tzinfo=UTC))
         self.assertEqual(anime.score, 7)
 
-        # Lower progress in SIMKL never lowers it in Yamtrack
+        # Lower progress in SIMKL never lowers it in MUDB
         self.run_import(anime=[self.anime("watching", 5)])
         self.assertEqual(Anime.objects.get(user=self.user).progress, 26)

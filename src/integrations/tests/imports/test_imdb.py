@@ -143,7 +143,7 @@ class ImportIMDB(TestCase):
 
 
 class ImportIMDBNewMode(TestCase):
-    """Test that "new" mode only imports what is missing from Yamtrack."""
+    """Test that "new" mode only imports what is missing from MUDB."""
 
     HEADER = "Const,Title,Title Type,Created,Modified,Your Rating,Date Rated\n"
 
@@ -197,7 +197,7 @@ class ImportIMDBNewMode(TestCase):
         )
 
     def test_existing_score_is_kept(self):
-        """The score tracked in Yamtrack is not overwritten."""
+        """The score tracked in MUDB is not overwritten."""
         self.create_media(
             Movie,
             MediaTypes.MOVIE.value,

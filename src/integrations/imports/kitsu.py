@@ -283,7 +283,7 @@ class KitsuImporter:
         self.bulk_media[media_type].append(instance)
 
     def _get_existing(self, media_type, source, media_id):
-        """Get the current entry of media already in Yamtrack, only in "new" mode."""
+        """Get the current entry of media already in MUDB, only in "new" mode."""
         if self.mode != "new":
             return None
 

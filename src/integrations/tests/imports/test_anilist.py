@@ -106,7 +106,7 @@ class ImportAniList(TestCase):
 
 
 class ImportAniListNewMode(TestCase):
-    """Test that "new" mode only imports what is missing from Yamtrack."""
+    """Test that "new" mode only imports what is missing from MUDB."""
 
     def setUp(self):
         """Create user for the tests."""
@@ -176,7 +176,7 @@ class ImportAniListNewMode(TestCase):
             [(anime.status, anime.progress) for anime in entries],
             [(Status.COMPLETED.value, 26), (Status.IN_PROGRESS.value, 3)],
         )
-        # The score tracked in Yamtrack is kept
+        # The score tracked in MUDB is kept
         self.assertEqual(entries[0].score, 8)
 
         self.run_import(self.anime("COMPLETED", 26, repeat=1))

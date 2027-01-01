@@ -420,7 +420,7 @@ class ImportTrakt(TestCase):
 
 
 class ImportTraktNewMode(TestCase):
-    """Test that "new" mode only imports what is missing from Yamtrack."""
+    """Test that "new" mode only imports what is missing from MUDB."""
 
     MOVIE = {"title": "Test Movie", "ids": {"tmdb": 67890}}
     SHOW = {"title": "Test Show", "ids": {"tmdb": 12345}}

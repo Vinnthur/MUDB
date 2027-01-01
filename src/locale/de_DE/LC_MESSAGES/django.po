@@ -1208,12 +1208,12 @@ msgid "No users with release notifications enabled"
 msgstr "Keine Benutzer haben Benachrichtigungen zu Neuerscheinungen aktiviert"
 
 #: events/notifications.py:52
-msgid "🔔 YamTrack: New Releases Available! 🔔"
-msgstr "🔔 YamTrack: Neue Veröffentlichungen verfügbar! 🔔"
+msgid "🔔 MUDB: New Releases Available! 🔔"
+msgstr "🔔 MUDB: Neue Veröffentlichungen verfügbar! 🔔"
 
 #: events/notifications.py:107 events/tests/test_notification.py:1186
-msgid "📆 YamTrack: Today's Releases 📆"
-msgstr "📆 YamTrack: Heutige Veröffentlichungen 📆"
+msgid "📆 MUDB: Today's Releases 📆"
+msgstr "📆 MUDB: Heutige Veröffentlichungen 📆"
 
 #: events/notifications.py:457 events/tests/test_notification.py:1191
 msgid "Enjoy your media!"
@@ -1565,12 +1565,12 @@ msgid "The task to import media from Kitsu has been queued."
 msgstr "Die Aufgabe zum Importieren von Medien aus Kitsu wurde in die Warteschlange gestellt."
 
 #: integrations/views.py:408
-msgid "Yamtrack CSV file is required."
-msgstr "Yamtrack CSV Datei ist erforderlich."
+msgid "MUDB CSV file is required."
+msgstr "MUDB CSV Datei ist erforderlich."
 
 #: integrations/views.py:419
-msgid "The task to import media from Yamtrack CSV file has been queued."
-msgstr "Die Aufgabe zum Importieren von Medien aus einer Yamtrack CSV Datei wurde in die Warteschlange gestellt."
+msgid "The task to import media from MUDB CSV file has been queued."
+msgstr "Die Aufgabe zum Importieren von Medien aus einer MUDB CSV Datei wurde in die Warteschlange gestellt."
 
 #: integrations/views.py:430
 msgid "HowLongToBeat CSV file is required."
@@ -1671,8 +1671,8 @@ msgstr "Verwendest du einen Reverse Proxy?"
 
 #: templates/403_csrf.html:23
 #, python-format
-msgid "If you're accessing YamTrack through a reverse proxy, you need to set the %(urls_code)s environment variable to your application URL."
-msgstr "Wenn Du über einen Reverse Proxy auf YamTrack zugreifst, bitte die %(urls_code)s Umgebungsvariable auf die URL Deiner Anwendung setzen."
+msgid "If you're accessing MUDB through a reverse proxy, you need to set the %(urls_code)s environment variable to your application URL."
+msgstr "Wenn Du über einen Reverse Proxy auf MUDB zugreifst, bitte die %(urls_code)s Umgebungsvariable auf die URL Deiner Anwendung setzen."
 
 #: templates/403_csrf.html:29
 msgid "For example "
@@ -2088,8 +2088,8 @@ msgid "Journal"
 msgstr "Journal"
 
 #: templates/app/journal.html:13
-msgid "A feed of everything you've done in Yamtrack"
-msgstr "Eine Übersicht über alles, was du in Yamtrack gemacht hast"
+msgid "A feed of everything you've done in MUDB"
+msgstr "Eine Übersicht über alles, was du in MUDB gemacht hast"
 
 #: templates/app/journal.html:39 templates/app/statistics.html:38
 msgid "Predefined Ranges"
@@ -2620,16 +2620,16 @@ msgid "About"
 msgstr "Über"
 
 #: templates/users/about.html:13
-msgid "About Yamtrack"
-msgstr "Über Yamtrack"
+msgid "About MUDB"
+msgstr "Über MUDB"
 
 #: templates/users/about.html:19
 msgid "Description"
 msgstr "Beschreibung"
 
 #: templates/users/about.html:22
-msgid "Yamtrack is an open-source media tracker that helps you organize and track your media."
-msgstr "Yamtrack ist ein Open-Source-Medientracker, mit dem du deine Medien organisieren und erfassen kannst."
+msgid "MUDB is an open-source media tracker that helps you organize and track your media."
+msgstr "MUDB ist ein Open-Source-Medientracker, mit dem du deine Medien organisieren und erfassen kannst."
 
 #: templates/users/about.html:37
 msgid "Source Code"
@@ -2648,8 +2648,8 @@ msgid "License"
 msgstr "Lizenz"
 
 #: templates/users/about.html:67
-msgid "Yamtrack is licensed under the"
-msgstr "Yamtrack ist lizenziert unter der"
+msgid "MUDB is licensed under the"
+msgstr "MUDB ist lizenziert unter der"
 
 #: templates/users/about.html:79
 msgid "Attribution"
@@ -2738,8 +2738,8 @@ msgid "Clear Search Cache"
 msgstr "Suchcache leeren"
 
 #: templates/users/advanced.html:26
-msgid "Yamtrack stores your search results in a cache to speed up performance and reduce API calls."
-msgstr "Yamtrack speichert deine Suchergebnisse in einem Cache, um die Leistung zu verbessern und API-Aufrufe zu reduzieren."
+msgid "MUDB stores your search results in a cache to speed up performance and reduce API calls."
+msgstr "MUDB speichert deine Suchergebnisse in einem Cache, um die Leistung zu verbessern und API-Aufrufe zu reduzieren."
 
 #: templates/users/advanced.html:28
 msgid "Normally, these cached results expire automatically after 24 hours."
@@ -2833,8 +2833,8 @@ msgid "Show traceback"
 msgstr "Fehlerdetails einblenden"
 
 #: templates/users/import_data.html:15
-msgid "Import from YamTrack backup"
-msgstr "Aus YamTrack Sicherung importieren"
+msgid "Import from MUDB backup"
+msgstr "Aus MUDB Sicherung importieren"
 
 #: templates/users/import_data.html:16
 msgid "Import games"
@@ -3123,8 +3123,8 @@ msgid "Process MarkUnplayed events"
 msgstr "MarkUnplayed-Ereignisse verarbeiten"
 
 #: templates/users/integrations.html:151
-msgid "Remove watched progress when it is manually marked unplayed in Jellyfin. This event can delete media from Yamtrack."
-msgstr "Fortschritt entfernen, wenn ein Titel in Jellyfin manuell als ungesehen markiert wird. Dieses Ereignis kann Medien aus Yamtrack löschen."
+msgid "Remove watched progress when it is manually marked unplayed in Jellyfin. This event can delete media from MUDB."
+msgstr "Fortschritt entfernen, wenn ein Titel in Jellyfin manuell als ungesehen markiert wird. Dieses Ereignis kann Medien aus MUDB löschen."
 
 #: templates/users/integrations.html:175
 msgid "Official Webhook Plugin"
@@ -3147,8 +3147,8 @@ msgid "Click on the \"Add Generic Destination\" button to create a new webhook."
 msgstr "Klicke auf die Schaltfläche „Add Generic Destination“, um einen neuen Webhook zu erstellen."
 
 #: templates/users/integrations.html:187
-msgid "Name: Yamtrack"
-msgstr "Name: Yamtrack"
+msgid "Name: MUDB"
+msgstr "Name: MUDB"
 
 #: templates/users/integrations.html:201
 msgid "Notification Type: Playback Start and Playback Stop"
@@ -3723,12 +3723,12 @@ msgid "No notification URLs configured."
 msgstr "Keine Benachrichtigungs-URLs konfiguriert."
 
 #: users/views.py:203
-msgid "YamTrack Test Notification"
-msgstr "YamTrack-Testbenachrichtigung"
+msgid "MUDB Test Notification"
+msgstr "MUDB-Testbenachrichtigung"
 
 #: users/views.py:205
-msgid "This is a test notification from YamTrack. If you're seeing this, your notifications are working correctly!"
-msgstr "Dies ist eine Testbenachrichtigung von YamTrack. Wenn du diese Nachricht siehst, funktionieren deine Benachrichtigungen richtig!"
+msgid "This is a test notification from MUDB. If you're seeing this, your notifications are working correctly!"
+msgstr "Dies ist eine Testbenachrichtigung von MUDB. Wenn du diese Nachricht siehst, funktionieren deine Benachrichtigungen richtig!"
 
 #: users/views.py:211
 msgid "Test notification sent successfully!"

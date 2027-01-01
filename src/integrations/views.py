@@ -401,11 +401,11 @@ def import_kitsu(request):
 
 @require_POST
 def import_yamtrack(request):
-    """View for importing anime and manga data from Yamtrack CSV."""
+    """View for importing anime and manga data from MUDB CSV."""
     file = request.FILES.get("yamtrack_csv")
 
     if not file:
-        messages.error(request, _("Yamtrack CSV file is required."))
+        messages.error(request, _("MUDB CSV file is required."))
         return redirect("import_data")
 
     mode = request.POST["mode"]
@@ -416,7 +416,7 @@ def import_yamtrack(request):
     )
     messages.info(
         request,
-        _("The task to import media from Yamtrack CSV file has been queued."),
+        _("The task to import media from MUDB CSV file has been queued."),
     )
     return redirect("import_data")
 

@@ -200,6 +200,7 @@ class User(AbstractUser):
 
     # Media type preferences: Anime
     anime_enabled = models.BooleanField(default=True)
+    merge_anime = models.BooleanField(default=False)
     anime_layout = models.CharField(
         max_length=20,
         default=LayoutChoices.TABLE,
@@ -686,7 +687,7 @@ class User(AbstractUser):
             "myanimelist": "Import from MyAnimeList",
             "anilist": "Import from AniList",
             "kitsu": "Import from Kitsu",
-            "yamtrack": "Import from Yamtrack",
+            "yamtrack": "Import from MUDB",
             "hltb": "Import from HowLongToBeat",
             "steam": "Import from Steam",
             "imdb": "Import from IMDB",

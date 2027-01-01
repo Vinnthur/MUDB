@@ -362,7 +362,7 @@ class NetflixImporter:
         return None
 
     def _get_existing(self, media_type, media_id):
-        """Get the media already in Yamtrack, only tracked in "new" mode."""
+        """Get the media already in MUDB, only tracked in "new" mode."""
         if self.mode != "new":
             return None
 

@@ -196,9 +196,9 @@ def test_notification(request):
         # Send test notification
         sent, blocked_hosts = apprise_client.notify(
             notification_urls,
-            title=_("YamTrack Test Notification"),
+            title=_("MUDB Test Notification"),
             body=_(
-                "This is a test notification from YamTrack. "
+                "This is a test notification from MUDB. "
                 "If you're seeing this, your notifications are working correctly!"
             ),
         )
@@ -276,6 +276,7 @@ def preferences(request):
     if language in dict(settings.LANGUAGES):
         request.user.language = language
 
+    request.user.merge_anime = "merge_anime" in request.POST
     request.user.show_adult_titles = "show_adult_titles" in request.POST
 
     media_types_checked = request.POST.getlist("media_types_checkboxes")

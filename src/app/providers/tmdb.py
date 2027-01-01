@@ -249,6 +249,7 @@ def movie(media_id):
             "providers": response.get("watch/providers", {}).get("results", {}),
         }
 
+        data["collection_name"] = collection_response.get("name")
         cache.set(cache_key, data)
 
     return data

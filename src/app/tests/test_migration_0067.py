@@ -13,7 +13,7 @@ migration_module = importlib.import_module(
 
 
 class ImagePlaceholderTests(SimpleTestCase):
-    """The placeholder image is served by Yamtrack itself."""
+    """The placeholder image is served by MUDB itself."""
 
     def test_placeholder_is_a_local_static_file(self):
         """IMG_NONE is a path under STATIC_URL whose file is shipped."""

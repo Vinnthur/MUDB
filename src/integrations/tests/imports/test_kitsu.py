@@ -117,7 +117,7 @@ class ImportKitsu(TestCase):
 
 
 class ImportKitsuNewMode(TestCase):
-    """Test that "new" mode only imports what is missing from Yamtrack."""
+    """Test that "new" mode only imports what is missing from MUDB."""
 
     def setUp(self):
         """Create user for the tests."""

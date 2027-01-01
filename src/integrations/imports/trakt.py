@@ -445,7 +445,7 @@ class TraktImporter:
         return None
 
     def _get_existing(self, media_type, tmdb_id, season_number=None):
-        """Get the media already in Yamtrack, only tracked in "new" mode."""
+        """Get the media already in MUDB, only tracked in "new" mode."""
         if self.mode != "new":
             return None
 

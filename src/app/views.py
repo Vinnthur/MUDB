@@ -15,7 +15,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from app import config, details, helpers, history_processor, sync, tracking
+from app import config, details, grouping, helpers, history_processor, sync, tracking
 from app import home as home_helpers
 from app import statistics as stats
 from app.forms import EpisodeForm, get_form_class
@@ -225,15 +225,28 @@ def media_list(request, username, media_type):
         search_notes=request.user == target_user,
     )
 
+    merged = target_user.merge_anime and media_type in ("tv", "movie")
+    if merged:
+        media_queryset = grouping.merge_anime(
+            media_queryset,
+            media_type,
+            user=target_user,
+            status_filter=status_filter,
+            sort_filter=sort_filter,
+            search=search_query,
+            search_notes=request.user == target_user,
+        )
+
     # Paginate results
     items_per_page = 32
     paginator = Paginator(media_queryset, items_per_page)
     media_page = paginator.get_page(page)
 
-    BasicMedia.objects.annotate_max_progress(
-        media_page.object_list,
-        media_type,
-    )
+    if not merged:
+        BasicMedia.objects.annotate_max_progress(
+            media_page.object_list,
+            media_type,
+        )
 
     context = {
         "media_type": media_type,
@@ -271,6 +284,21 @@ def media_list(request, username, media_type):
         template_name = "app/media_list.html"
 
     return render(request, template_name, context)
+
+
+@require_GET
+def movie_collections(request, username):
+    """Return the movie collections tab."""
+    target_user = get_object_or_404(User, username=username)
+    if request.user != target_user and target_user.profile_private:
+        msg = "User not found"
+        raise Http404(msg)
+    context = {
+        "media_type": "movie",
+        "target_user": target_user,
+        "collections": grouping.movie_collections(target_user),
+    }
+    return render(request, "app/movie_collections.html", context)
 
 
 @require_GET

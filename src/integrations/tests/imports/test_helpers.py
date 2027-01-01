@@ -223,7 +223,7 @@ class SyncExistingMediaTest(TestCase):
         self.assertEqual(self.anime.end_date, end_date)
 
     def test_keeps_tracked_values(self):
-        """Values tracked in Yamtrack are never overwritten or lowered."""
+        """Values tracked in MUDB are never overwritten or lowered."""
         self.anime.status = Status.PAUSED.value
         self.anime.score = 6
 

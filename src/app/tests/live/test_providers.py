@@ -1,4 +1,4 @@
-"""Check that the real providers still return the data Yamtrack needs.
+"""Check that the real providers still return the data MUDB needs.
 
 These tests use the network, so they only run with `LIVE_PROVIDER_TESTS=True`.
 They only check data that is unlikely to change.

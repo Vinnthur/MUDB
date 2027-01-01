@@ -535,7 +535,7 @@ def icon(name, is_active, extra_classes="w-5 h-5"):
 
     return format_html(
         base_svg,
-        # The icons are part of Yamtrack, so their markup is trusted
+        # The icons are part of MUDB, so their markup is trusted
         content=mark_safe(config.get_svg_icon(name)),  # noqa: S308
         active_class="text-indigo-400 " if is_active else "",
         extra_classes=extra_classes,

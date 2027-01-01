@@ -157,7 +157,7 @@ class HowLongToBeatImporter:
         self.bulk_media[MediaTypes.GAME.value].append(instance)
 
     def _get_existing(self, media_id):
-        """Get the game already in Yamtrack, only tracked in "new" mode."""
+        """Get the game already in MUDB, only tracked in "new" mode."""
         if self.mode != "new":
             return None
 

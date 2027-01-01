@@ -185,7 +185,7 @@ class SimklImporter:
             self._process_anime_list(data["anime"])
 
     def _get_existing(self, media_type, source, media_id, season_number=None):
-        """Get the media already in Yamtrack, only tracked in "new" mode."""
+        """Get the media already in MUDB, only tracked in "new" mode."""
         if self.mode != "new":
             return None
 
@@ -217,7 +217,7 @@ class SimklImporter:
         )
 
     def _is_new_episode_watch(self, tmdb_id, season_number, episode):
-        """Return whether the watch of an episode is missing from Yamtrack."""
+        """Return whether the watch of an episode is missing from MUDB."""
         return not helpers.is_existing_watch(
             self.existing_watches,
             self._get_episode_watch_key(tmdb_id, season_number, episode),
@@ -225,7 +225,7 @@ class SimklImporter:
         )
 
     def _has_new_episodes(self, tv):
-        """Return whether the show has episode watches missing from Yamtrack."""
+        """Return whether the show has episode watches missing from MUDB."""
         tmdb_id = tv["show"]["ids"]["tmdb"]
         return any(
             self._is_new_episode_watch(tmdb_id, season["number"], episode)
@@ -346,7 +346,7 @@ class SimklImporter:
         logger.info("Processed %d tv shows", len(tv_list))
 
     def _create_tv(self, tv, tv_item, tv_status):
-        """Create the TV instance of a show that is not in Yamtrack."""
+        """Create the TV instance of a show that is not in MUDB."""
         tv_instance = app.models.TV(
             item=tv_item,
             user=self.user,

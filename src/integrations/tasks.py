@@ -137,9 +137,9 @@ def import_kitsu(username, user_id, mode):
     return import_media(kitsu.importer, username, user_id, mode)
 
 
-@shared_task(name="Import from Yamtrack")
+@shared_task(name="Import from MUDB")
 def import_yamtrack(file, user_id, mode):
-    """Celery task for importing media data from Yamtrack."""
+    """Celery task for importing media data from MUDB."""
     return import_media(yamtrack.importer, file, user_id, mode)
 
 

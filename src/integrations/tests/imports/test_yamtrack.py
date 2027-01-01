@@ -33,7 +33,7 @@ app_mock_path = (
 
 
 class ImportYamtrack(TestCase):
-    """Test importing media from Yamtrack CSV."""
+    """Test importing media from MUDB CSV."""
 
     def setUp(self):
         """Create user for the tests."""
@@ -152,7 +152,7 @@ class ImportYamtrackEpisodeHistoryDate(TestCase):
     def test_episode_history_date_falls_back_to_end_date(self):
         """Episodes have no progressed_at, so history_date should use end_date.
 
-        Real Yamtrack exports leave the progressed_at column blank for episodes
+        Real MUDB exports leave the progressed_at column blank for episodes
         (the model has no such field). Without this fallback the activity
         heatmap credits the import day instead of the day watched (issue #990).
         """
@@ -275,7 +275,7 @@ class ImportYamtrackPartials(TestCase):
 
 
 class ImportYamtrackNewMode(TestCase):
-    """Test that "new" mode only imports what is missing from Yamtrack."""
+    """Test that "new" mode only imports what is missing from MUDB."""
 
     HEADER = (
         '"media_id","source","media_type","title","image","season_number",'
@@ -352,7 +352,7 @@ class ImportYamtrackNewMode(TestCase):
         return ",".join(f'"{value}"' for value in values.values()) + "\n"
 
     def run_import(self, *rows):
-        """Run a Yamtrack import in "new" mode."""
+        """Run a MUDB import in "new" mode."""
         csv = self.HEADER + "".join(rows)
         return yamtrack.importer(BytesIO(csv.encode()), self.user, "new")
 
@@ -428,7 +428,7 @@ class ImportYamtrackNewMode(TestCase):
         )
 
     def test_movie_rewatch_is_added_once(self):
-        """Only the watches of a movie missing from Yamtrack are imported."""
+        """Only the watches of a movie missing from MUDB are imported."""
         Movie.objects.bulk_create(
             [
                 Movie(
@@ -459,7 +459,7 @@ class ImportYamtrackNewMode(TestCase):
         self.assertTrue(all(movie.score == 9 for movie in movies))  # noqa: PLR2004
 
     def test_open_anime_is_completed(self):
-        """An anime still open in Yamtrack is completed by the file."""
+        """An anime still open in MUDB is completed by the file."""
         Anime.objects.bulk_create(
             [
                 Anime(
@@ -804,7 +804,7 @@ class ImportYamtrackNewMode(TestCase):
         )
 
     def test_episode_of_missing_season_added_to_existing_show(self):
-        """Only the missing season is created for a show already in Yamtrack."""
+        """Only the missing season is created for a show already in MUDB."""
         self.create_show(Status.IN_PROGRESS.value, [])
 
         self.run_import(
@@ -913,7 +913,7 @@ class ImportYamtrackNewMode(TestCase):
 
 
 class ImportYamtrackShowAdultTitles(TestCase):
-    """Test the Yamtrack importer applies the adult titles preference."""
+    """Test the MUDB importer applies the adult titles preference."""
 
     @patch("integrations.imports.yamtrack.services.search", autospec=True)
     def test_title_search_uses_user_preference(self, mock_search):

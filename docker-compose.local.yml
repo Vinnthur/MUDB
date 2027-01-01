@@ -1,0 +1,17 @@
+services:
+  mudb:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      - redis
+    environment:
+      - TZ=Europe/Prague
+      - SECRET=${SECRET}
+      - REDIS_URL=redis://redis:6379
+    volumes:
+      - ./db:/yamtrack/db
+    ports:
+      - "8008:8000"
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped

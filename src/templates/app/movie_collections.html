@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load app_tags i18n %}
+
+{% block title %}{% trans "Collections" %} - MUDB{% endblock title %}
+
+{% block content %}
+  <h1 class="text-3xl font-bold mb-6">{% trans "Movies" %}</h1>
+  <div class="flex gap-4 mb-6">
+    <a class="text-gray-400" href="{% url 'medialist' target_user.username 'movie' %}">{% trans "Library" %}</a>
+    <span class="text-white font-semibold">{% trans "Collections" %}</span>
+  </div>
+  {% for name, parts in collections %}
+    <h2 class="text-xl font-semibold mt-6 mb-3">{{ name }}</h2>
+    <ul class="flex gap-4 overflow-x-auto pb-2">
+      {% for part in parts %}
+        <li class="w-32 shrink-0 {% if not part.tracked %}opacity-40{% endif %}">
+          <a href="{% url 'media_details' part.source part.media_type part.media_id part.title|slugify|default:'movie' %}">
+            <img class="rounded-md w-full" src="{{ part.image }}" alt="" loading="lazy">
+            <span class="text-sm">{{ part.title }}</span>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% empty %}
+    <p class="text-gray-400">{% trans "None of your movies belong to a collection." %}</p>
+  {% endfor %}
+{% endblock content %}

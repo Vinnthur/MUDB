@@ -245,7 +245,7 @@ class MyAnimeListImporter:
         return progress, repeats, status
 
     def _get_existing(self, media_type, media_id):
-        """Get the current entry of media already in Yamtrack, only in "new" mode."""
+        """Get the current entry of media already in MUDB, only in "new" mode."""
         if self.mode != "new":
             return None
 

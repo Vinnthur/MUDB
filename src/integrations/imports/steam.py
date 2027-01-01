@@ -298,7 +298,7 @@ class SteamImporter:
     def _sync_existing_game(self, game, playtime_forever, playtime_2weeks):
         """Raise the playtime of an existing game and move its status forward.
 
-        The playtime tracked in Yamtrack can include time played outside Steam,
+        The playtime tracked in MUDB can include time played outside Steam,
         so it is never lowered.
         """
         status = self._determine_game_status(playtime_forever, playtime_2weeks)

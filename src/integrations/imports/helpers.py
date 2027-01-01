@@ -140,7 +140,7 @@ def get_watch_key(
 def get_existing_watches(user):
     """Get the dates of the movie and episode watches the user already has.
 
-    Used in "new" mode to import only the watches missing from Yamtrack, instead
+    Used in "new" mode to import only the watches missing from MUDB, instead
     of skipping every movie or show that already exists.
     """
     watches = defaultdict(list)
@@ -237,7 +237,7 @@ def sync_existing_media(media, values):
     """Sync existing media with the values of an import, return whether it changed.
 
     Fills the score, notes and dates the media is missing, moves its status
-    forward and raises its progress, without undoing anything tracked in Yamtrack.
+    forward and raises its progress, without undoing anything tracked in MUDB.
     """
     changed = fill_empty_fields(media, values)
 
@@ -272,7 +272,7 @@ def sync_existing_entries(media, current, max_progress, entries, existing_count)
     """Sync the current entry of existing media from a list import.
 
     A fresh import creates `entries` entries of the media, its completed repeats
-    and its current one. When Yamtrack has fewer, its current entry was finished
+    and its current one. When MUDB has fewer, its current entry was finished
     and the missing ones should be added after it, so the newest entry shown as
     the main one has the current status of the source.
 

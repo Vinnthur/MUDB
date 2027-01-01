@@ -1,4 +1,4 @@
-"""Django settings for Yamtrack project."""
+"""Django settings for MUDB project."""
 
 import json
 import sys
@@ -376,7 +376,7 @@ LOGIN_REDIRECT_URL = "home"
 
 AUTH_USER_MODEL = "users.User"
 
-# Yamtrack settings
+# MUDB settings
 
 # For CSV imports and the Trakt export archive
 FILE_UPLOAD_MAX_MEMORY_SIZE = 50 * 1024 * 1024  # 50 MB
@@ -401,8 +401,8 @@ SPECTACULAR_LOCAL_SERVER = {
 }
 
 SPECTACULAR_SETTINGS = {
-    "TITLE": "Yamtrack API",
-    "DESCRIPTION": "OpenAPI schema for Yamtrack's API",
+    "TITLE": "MUDB API",
+    "DESCRIPTION": "OpenAPI schema for MUDB's API",
     "VERSION": "0.1.6",
     "LICENSE": {
         "name": "GNU AFFERO GENERAL PUBLIC LICENSE v3.0",
@@ -434,7 +434,7 @@ SPECTACULAR_SETTINGS = {
 
 TZ = zoneinfo.ZoneInfo(TIME_ZONE)
 
-# Placeholder for items without artwork. It is served from Yamtrack's own
+# Placeholder for items without artwork. It is served from MUDB's own
 # static files so it does not depend on an external host.
 IMG_NONE = f"{BASE_URL or ''}/static/img/none.svg"
 
