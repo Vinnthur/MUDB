@@ -1,8 +1,10 @@
 from django.urls import path
 
-from integrations import views
+from integrations import arr_review, views
 
 urlpatterns = [
+    path("import/arr/<str:kind>/review", arr_review.review, name="arr_review"),
+    path("import/arr/<str:kind>/search", arr_review.search, name="arr_search"),
     path("import/arr/<str:kind>", views.import_arr, name="import_arr"),
     path("import/trakt-oauth", views.trakt_oauth, name="trakt_oauth"),
     path(

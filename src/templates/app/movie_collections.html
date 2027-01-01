@@ -6,26 +6,18 @@
 {% block content %}
   <h1 class="text-3xl font-bold mb-6">{% trans "Collections" %}</h1>
   {% include "app/components/page_tabs.html" with current="collections" %}
+  {% include "app/components/group_toolbar.html" %}
   {% include "app/components/groups.html" %}
   {% for name, parts in collections %}
-    <h2 class="text-xl font-semibold mt-6 mb-3">{{ name }}</h2>
-    <ul class="flex gap-4 overflow-x-auto pb-2">
-      {% for part in parts %}
-        <li class="relative w-32 shrink-0 {% if not part.entry %}opacity-40{% endif %}">
-          <a href="{% url 'media_details' part.source part.media_type part.media_id part.title|slugify|default:'movie' %}">
-            <img class="rounded-md w-full" src="{{ part.image }}" alt="" loading="lazy">
-            {% with entry=part.entry %}
-              {% if entry %}
-                <span class="absolute top-1 left-1 px-1 rounded bg-black/75 text-xs">{% if entry.status == "Completed" %}<span class="text-emerald-400">✓</span> {% if entry.end_date %}{{ entry.end_date|date_format:target_user }}{% endif %}{% else %}{{ entry.get_status_display }}{% endif %}</span>
-                {% if entry.score is not None %}<span class="absolute top-7 right-1 px-1 rounded bg-black/75 text-xs"><span class="text-yellow-400">★</span> {{ entry.formatted_score }}</span>{% endif %}
-              {% endif %}
-            {% endwith %}
-            <span class="text-sm">{{ part.title }}</span>
-          </a>
-        </li>
-      {% endfor %}
-    </ul>
+    <section data-group="{{ name }}">
+      <h2 class="text-xl font-semibold mt-6 mb-3">{{ name }}</h2>
+      <ul class="media-grid">
+        {% for part in parts %}
+          {% include "app/components/group_card.html" with entry=part.entry title=part.title image=part.image source=part.source kind=part.media_type media_id=part.media_id %}
+        {% endfor %}
+      </ul>
+    </section>
   {% empty %}
-    <p class="text-gray-400">{% trans "None of your movies belong to a collection." %}</p>
+    {% if not groups %}<p class="text-gray-400">{% trans "None of your movies belong to a collection." %}</p>{% endif %}
   {% endfor %}
 {% endblock content %}

@@ -179,3 +179,10 @@ def import_arr(kind, url, token, user_id, *, watched):
     """Celery task for importing a Radarr or Sonarr library."""
     user = get_user_model().objects.get(id=user_id)
     return arr.import_library(kind, url, helpers.decrypt(token), user, watched=watched)
+
+
+@shared_task(name="Manual import from Radarr or Sonarr")
+def import_arr_selected(kind, entries, user_id, *, watched):
+    """Celery task for importing the titles the user matched by hand."""
+    user = get_user_model().objects.get(id=user_id)
+    return arr.import_entries(kind, entries, user, watched=watched)

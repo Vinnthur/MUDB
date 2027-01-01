@@ -1,6 +1,8 @@
 import json
 import logging
 
+from django.db import transaction
+from django.apps import apps
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import update_session_auth_hash
@@ -436,4 +438,24 @@ def clear_search_cache(request):
         deleted,
     )
 
+    return redirect("advanced")
+
+
+@require_POST
+def delete_all_media(request):
+    """Delete everything the user tracks, including its history."""
+    if request.user.is_demo or request.POST.get("confirm") != "DELETE":
+        messages.error(request, _("Nothing was deleted."))
+        return redirect("advanced")
+
+    app_models = apps.get_app_config("app")
+    with transaction.atomic():
+        for name in ("tv", "movie", "anime", "manga", "game", "book", "comic", "boardgame"):
+            app_models.get_model(name).objects.filter(user=request.user).delete()
+        # Deleting creates history rows too, so these go last
+        for model in app_models.get_models():
+            if model.__name__.startswith("Historical"):
+                model.objects.filter(history_user_id=request.user.id).delete()
+
+    messages.success(request, _("All your media was deleted."))
     return redirect("advanced")

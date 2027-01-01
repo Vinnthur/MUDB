@@ -37,7 +37,8 @@
 
 
 .media-grid {
-  @apply grid grid-cols-2 xs:grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-4;
+  @apply grid gap-4;
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--card, 180px), 45%), 1fr));
 }
 
 /* https://tailwindcss.com/docs/upgrade-guide#hover-styles-on-mobile */
@@ -202,4 +203,19 @@
   font-weight: bold;
   font-size: 15px;
   margin-top: 3px;
+}
+
+.media-grid.as-table {
+  grid-template-columns: 1fr;
+  gap: 0.5rem;
+}
+
+.media-grid.as-table > li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.media-grid.as-table img {
+  width: 3rem;
 }

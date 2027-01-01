@@ -1,0 +1,10 @@
+{% load app_tags %}
+<li class="relative {% if not entry %}opacity-40{% endif %}" data-title="{{ title }}" data-status="{{ entry.status|default:'untracked' }}" data-score="{{ entry.score|default_if_none:'' }}" data-start="{{ entry.start_date|date:'c' }}" data-end="{{ entry.end_date|date:'c' }}">
+  <a href="{% url 'media_details' source kind media_id title|slugify|default:'item' %}">
+    <img class="rounded-md w-full" src="{{ image }}" alt="" loading="lazy">
+    <span class="text-sm">{{ title }}</span>
+  </a>
+  {% if entry %}
+    <span class="absolute top-1 left-1 px-1 rounded bg-black/75 text-xs">{% if entry.status == "Completed" %}<span class="text-emerald-400">✓</span> {% if entry.end_date %}{{ entry.end_date|date_format:target_user }}{% endif %}{% else %}{{ entry.get_status_display }}{% endif %}{% if entry.score is not None %} <span class="text-yellow-400">★</span> {{ entry.formatted_score }}{% endif %}</span>
+  {% endif %}
+</li>

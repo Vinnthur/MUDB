@@ -41,6 +41,17 @@
           </form>
         </div>
       </div>
+
+      <div class="bg-[#39404b] p-5 rounded-lg mb-6">
+        <h3 class="text-base font-medium mb-3">{% trans "Delete all media" %}</h3>
+        <p class="text-gray-400 mb-4 text-sm">{% trans "Permanently deletes everything you track, with its ratings and history. Lists, collections and settings are kept." %}</p>
+        <form method="post" action="{% url 'delete_all_media' %}"
+              onsubmit="if (!confirm('1/3: Delete ALL your media?') || !confirm('2/3: This cannot be undone. Continue?')) return false; this.elements.confirm.value = prompt('3/3: Type DELETE to confirm') || ''; return this.elements.confirm.value === 'DELETE';">
+          {% csrf_token %}
+          <input type="hidden" name="confirm">
+          <button class="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 text-sm cursor-pointer">{% trans "DELETE ALL MEDIA" %}</button>
+        </form>
+      </div>
     </div>
   </div>
 

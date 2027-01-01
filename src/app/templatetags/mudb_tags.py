@@ -91,3 +91,19 @@ def page_tabs(user, current):
 def saved_arr(user, kind):
     """Return the saved Radarr or Sonarr settings."""
     return user.arrconnection_set.filter(kind=kind).first()
+
+
+@register.simple_tag
+def group_entries(user):
+    """Return the latest entry of every tracked title, by item id."""
+    entries = {}
+    for kind in ("movie", "tv", "anime", "manga", "game", "book", "comic", "boardgame"):
+        queryset = getattr(user, f"{kind}_set").select_related("item")
+        entries.update({m.item_id: m for m in queryset.order_by("created_at")})
+    return entries
+
+
+@register.filter
+def entry_for(entries, item):
+    """Look up the entry of an item."""
+    return entries.get(item.id)

@@ -679,6 +679,8 @@ def import_arr(request, kind):
             kind=kind,
             defaults={"url": url, "token": token, "watched": watched},
         )
+        if "manual" in request.POST:
+            return redirect("arr_review", kind=kind)
         tasks.import_arr.delay(
             kind,
             url,

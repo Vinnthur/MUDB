@@ -1,5 +1,7 @@
-{% load app_tags i18n %}
+{% load app_tags i18n mudb_tags %}
+{% group_entries target_user as entries %}
 {% for group in groups %}
+  <section data-group="{{ group.name }}">
   <div class="flex items-center gap-3 mt-6 mb-3">
     <h2 class="text-xl font-semibold">{{ group.name }}</h2>
     {% if request.user == target_user %}
@@ -10,14 +12,10 @@
       </form>
     {% endif %}
   </div>
-  <ul class="flex gap-4 overflow-x-auto pb-2">
+  <ul class="media-grid">
     {% for item in group.items.all %}
-      <li class="w-32 shrink-0">
-        <a href="{% url 'media_details' item.source item.media_type item.media_id item.title|slugify|default:'item' %}">
-          <img class="rounded-md w-full" src="{{ item.image }}" alt="" loading="lazy">
-          <span class="text-sm">{{ item.title }}</span>
-        </a>
-      </li>
+      {% include "app/components/group_card.html" with entry=entries|entry_for:item title=item.title image=item.image source=item.source kind=item.media_type media_id=item.media_id %}
     {% endfor %}
   </ul>
+  </section>
 {% endfor %}

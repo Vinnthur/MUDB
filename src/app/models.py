@@ -2144,3 +2144,12 @@ class ArrConnection(models.Model):
     url = models.URLField()
     token = models.TextField()
     watched = models.BooleanField(default=False)
+
+
+class ArrMatch(models.Model):
+    """A hand-picked TMDB match for a Radarr or Sonarr title."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    kind = models.CharField(max_length=10)
+    key = models.CharField(max_length=20)
+    tmdb_id = models.PositiveIntegerField()

@@ -22,6 +22,7 @@ urlpatterns = [
     path("settings/import", views.import_data, name="import_data"),
     path("settings/export", views.export_data, name="export_data"),
     path("settings/advanced", views.advanced, name="advanced"),
+    path("delete_all_media", views.delete_all_media, name="delete_all_media"),
     path("settings/about", views.about, name="about"),
     path(
         "delete_import_schedule",

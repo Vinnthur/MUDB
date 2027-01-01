@@ -23,10 +23,11 @@
       <a class="p-2 {% if layout == 'table' %}bg-indigo-600{% else %}bg-[#39404b]{% endif %}" href="?{{ params }}&layout=table">{% trans "Table" %}</a>
     </div>
   </form>
-  <ul class="{% if layout == 'grid' %}grid grid-cols-2 md:grid-cols-4 gap-4{% else %}space-y-2{% endif %}">
+  {% include "app/components/size_select.html" %}
+  <ul class="media-grid {% if layout == 'table' %}as-table{% endif %}">
     {% for episode in episodes %}
-      <li class="p-2 bg-[#2a2f35] rounded-md {% if layout == 'table' %}flex items-center gap-3{% endif %}">
-        <img class="rounded {% if layout == 'table' %}w-12{% else %}w-full{% endif %}" src="{{ episode.item.image }}" alt="" loading="lazy">
+      <li class="p-2 bg-[#2a2f35] rounded-md">
+        <img class="rounded w-full" src="{{ episode.item.image }}" alt="" loading="lazy">
         <span class="grow">{{ episode.item.title }} · S{{ episode.item.season_number }}E{{ episode.item.episode_number }}</span>
         {% if episode.end_date %}<span class="block text-sm text-gray-400">✓ {{ episode.end_date|date_format:target_user }}</span>{% endif %}
       </li>

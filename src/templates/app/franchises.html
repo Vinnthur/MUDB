@@ -3,5 +3,6 @@
 {% block title %}{% trans "Franchises" %} - MUDB{% endblock title %}
 {% block content %}
   <h1 class="text-3xl font-bold mb-6">{% trans "Franchises" %}</h1>
+  {% include "app/components/group_toolbar.html" %}
   {% include "app/components/groups.html" %}
 {% endblock content %}

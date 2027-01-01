@@ -1,0 +1,25 @@
+{% load i18n %}
+<div id="group-toolbar" class="flex flex-wrap gap-4 mb-3">
+  <input name="search" class="grow p-2 bg-[#39404b] rounded-md" placeholder="{% trans 'Search...' %}">
+  <select name="status" class="p-2 bg-[#39404b] rounded-md">
+    <option value="">{% trans "All" %}</option>
+    <option value="Completed">{% trans "Completed" %}</option>
+    <option value="In progress">{% trans "In Progress" %}</option>
+    <option value="Planning">{% trans "Planning" %}</option>
+    <option value="Paused">{% trans "Paused" %}</option>
+    <option value="Dropped">{% trans "Dropped" %}</option>
+    <option value="untracked">{% trans "Not tracked" %}</option>
+  </select>
+  <select name="sort" class="p-2 bg-[#39404b] rounded-md">
+    <option value="">{% trans "Default order" %}</option>
+    <option value="score">{% trans "Rating" %}</option>
+    <option value="title">{% trans "Title" %}</option>
+    <option value="start">{% trans "Start Date" %}</option>
+    <option value="end">{% trans "End Date" %}</option>
+  </select>
+  <select name="layout" class="p-2 bg-[#39404b] rounded-md">
+    <option value="grid">{% trans "Grid" %}</option>
+    <option value="table">{% trans "Table" %}</option>
+  </select>
+</div>
+{% include "app/components/size_select.html" %}

@@ -8,5 +8,6 @@
     <label class="block"><input type="radio" name="watched" value="0" {% if not saved.watched %}checked{% endif %}> {% trans "Mark as unwatched (planning)" %}</label>
     <label class="block"><input type="radio" name="watched" value="1" {% if saved.watched %}checked{% endif %}> {% trans "Mark all as watched" %}</label>
     <button class="px-4 py-2 bg-indigo-600 rounded-md cursor-pointer">{% trans "Import" %}</button>
+    <button name="manual" value="1" class="px-4 py-2 bg-[#39404b] rounded-md cursor-pointer">{% trans "Save and match manually" %}</button>
   </form>
 </div>

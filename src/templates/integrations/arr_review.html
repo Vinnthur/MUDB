@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Manual import" %} - MUDB{% endblock title %}
+{% block content %}
+  <h1 class="text-3xl font-bold mb-2">{% trans "Manual import" %}: {{ kind|title }}</h1>
+  <p class="text-gray-400 mb-4">{% trans "Tick titles, fix wrong matches, then import. Import each page before moving to the next." %}</p>
+  <form method="get" class="flex gap-2 mb-4">
+    <input class="grow p-2 bg-[#39404b] rounded-md" name="q" value="{{ query }}" placeholder="{% trans 'Filter by title' %}">
+    <button class="px-4 bg-[#39404b] rounded-md cursor-pointer">{% trans "Filter" %}</button>
+  </form>
+  <form method="post" data-search="{% url 'arr_search' kind %}" id="arr-review">
+    {% csrf_token %}
+    <label class="block mb-3"><input type="checkbox" onchange="this.form.querySelectorAll('[name=pick]').forEach(box => box.checked = this.checked)"> {% trans "Select all on this page" %}</label>
+    {% for entry in page %}
+      <div class="p-3 mb-2 bg-[#2a2f35] rounded-md">
+        <div class="flex items-center gap-3">
+          <input type="checkbox" name="pick" value="{{ entry.key }}">
+          <span class="grow">{{ entry.title }} ({{ entry.year }})</span>
+          <img class="w-10 rounded" data-poster src="{{ entry.match.image }}" alt="">
+          <span data-label>{{ entry.match.title|default:"No match" }}</span>
+          {% if entry.tracked %}<span class="text-xs text-emerald-400">{% trans "Already tracked" %}</span>{% endif %}
+          <button type="button" data-change class="px-3 py-1 bg-[#39404b] rounded-md cursor-pointer">{% trans "Change" %}</button>
+        </div>
+        <input type="hidden" name="match-{{ entry.key }}" value="{{ entry.match_id }}">
+        <div data-picker hidden class="mt-2">
+          <input type="search" class="w-full p-2 bg-[#39404b] rounded-md" value="{{ entry.title }}">
+          <ul class="mt-2 space-y-1"></ul>
+        </div>
+      </div>
+    {% empty %}
+      <p class="text-gray-400">{% trans "Nothing found." %}</p>
+    {% endfor %}
+    <label class="mr-4"><input type="radio" name="watched" value="0" {% if not saved.watched %}checked{% endif %}> {% trans "Unwatched" %}</label>
+    <label class="mr-4"><input type="radio" name="watched" value="1" {% if saved.watched %}checked{% endif %}> {% trans "Watched" %}</label>
+    <button class="px-4 py-2 bg-indigo-600 rounded-md cursor-pointer">{% trans "Import selected" %}</button>
+  </form>
+  {% if page.has_previous %}<a class="mr-4 text-indigo-400" href="?q={{ query|urlencode }}&page={{ page.previous_page_number }}">{% trans "Previous" %}</a>{% endif %}
+  {% if page.has_next %}<a class="text-indigo-400" href="?q={{ query|urlencode }}&page={{ page.next_page_number }}">{% trans "Next" %}</a>{% endif %}
+  <script>
+    (() => {
+      const form = document.getElementById("arr-review");
+      async function find(row) {
+        const picker = row.querySelector("[data-picker]");
+        const query = encodeURIComponent(picker.querySelector("input").value);
+        const response = await fetch(`${form.dataset.search}?q=${query}`);
+        const { results } = await response.json();
+        picker.querySelector("ul").replaceChildren(...results.map((result) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "flex items-center gap-2 cursor-pointer";
+          const image = document.createElement("img");
+          image.className = "w-10 rounded";
+          image.src = result.image;
+          button.append(image, `${result.title} (TMDB ${result.media_id})`);
+          button.onclick = () => {
+            row.querySelector("input[type=hidden]").value = result.media_id;
+            row.querySelector("[data-label]").textContent = result.title;
+            row.querySelector("[data-poster]").src = result.image;
+            row.querySelector("[name=pick]").checked = true;
+            picker.hidden = true;
+          };
+          const item = document.createElement("li");
+          item.append(button);
+          return item;
+        }));
+      }
+      form.addEventListener("click", (event) => {
+        if (!event.target.matches("[data-change]")) return;
+        const row = event.target.closest("div.p-3");
+        const picker = row.querySelector("[data-picker]");
+        picker.hidden = !picker.hidden;
+        if (!picker.hidden) find(row);
+      });
+      form.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" || event.target.type !== "search") return;
+        event.preventDefault();
+        find(event.target.closest("div.p-3"));
+      });
+    })();
+  </script>
+{% endblock content %}

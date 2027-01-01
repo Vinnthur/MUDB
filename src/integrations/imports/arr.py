@@ -13,18 +13,44 @@ logger = logging.getLogger(__name__)
 KINDS = {"radarr": ("movie", "movie", Movie), "sonarr": ("series", "tv", TV)}
 
 
-def import_library(kind, url, api_key, user, *, watched):
-    """Add the titles that aren't tracked yet. Existing entries are never changed."""
-    endpoint, media_type, model = KINDS[kind]
+def fetch_library(kind, url, api_key):
+    """Return the movies or series that the server holds."""
     response = requests.get(
-        f"{url.rstrip('/')}/api/v3/{endpoint}",
+        f"{url.rstrip('/')}/api/v3/{KINDS[kind][0]}",
         headers={"X-Api-Key": api_key},
         timeout=60,
     )
     response.raise_for_status()
+    return [
+        {
+            "key": str(entry.get("tvdbId") if kind == "sonarr" else entry.get("tmdbId")),
+            "title": entry["title"],
+            "year": entry.get("year"),
+            "tmdbId": entry.get("tmdbId"),
+            "images": entry.get("images", []),
+        }
+        for entry in response.json()
+    ]
 
+
+def import_library(kind, url, api_key, user, *, watched):
+    """Import everything, using the matches the user has picked before."""
+    matches = dict(
+        user.arrmatch_set.filter(kind=kind).values_list("key", "tmdb_id")
+    )
+    entries = fetch_library(kind, url, api_key)
+    for entry in entries:
+        if entry["key"] in matches:
+            # The server's poster belongs to its own match, not the picked one
+            entry.update(tmdbId=matches[entry["key"]], images=[])
+    return import_entries(kind, entries, user, watched=watched)
+
+
+def import_entries(kind, entries, user, *, watched):
+    """Add the titles that aren't tracked yet. Existing entries are never changed."""
+    _, media_type, model = KINDS[kind]
     added = skipped = failed = 0
-    for entry in response.json():
+    for entry in entries:
         if not entry.get("tmdbId"):
             failed += 1
             continue
