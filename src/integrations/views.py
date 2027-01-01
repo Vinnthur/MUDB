@@ -689,4 +689,4 @@ def import_arr(request, kind):
             watched=watched,
         )
         messages.info(request, _("The import has been queued."))
-    return redirect("integrations")
+    return redirect("import_data")

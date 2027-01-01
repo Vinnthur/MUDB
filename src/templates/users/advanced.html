@@ -42,16 +42,18 @@
         </div>
       </div>
 
-      <div class="bg-[#39404b] p-5 rounded-lg mb-6">
-        <h3 class="text-base font-medium mb-3">{% trans "Delete all media" %}</h3>
-        <p class="text-gray-400 mb-4 text-sm">{% trans "Permanently deletes everything you track, with its ratings and history. Lists, collections and settings are kept." %}</p>
-        <form method="post" action="{% url 'delete_all_media' %}"
-              onsubmit="if (!confirm('1/3: Delete ALL your media?') || !confirm('2/3: This cannot be undone. Continue?')) return false; this.elements.confirmation.value = prompt('3/3: Type DELETE to confirm') || ''; return this.elements.confirmation.value === 'DELETE';">
-          {% csrf_token %}
-          <input type="hidden" name="confirmation">
-          <button class="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 text-sm cursor-pointer">{% trans "DELETE ALL MEDIA" %}</button>
-        </form>
-      </div>
+      {% trans "Delete All Ratings" as title %}
+      {% trans "Makes everything you track unrated." as text %}
+      {% url 'delete_all_ratings' as action %}
+      {% include "users/components/danger_action.html" %}
+      {% trans "Delete All Watch Data" as title %}
+      {% trans "Marks everything as unwatched and erases watch dates, progress and history. Ratings and notes are kept." as text %}
+      {% url 'delete_all_watch_data' as action %}
+      {% include "users/components/danger_action.html" %}
+      {% trans "Delete All Media" as title %}
+      {% trans "Permanently deletes everything you track, with its ratings, history and collections. Lists, franchises and settings are kept." as text %}
+      {% url 'delete_all_media' as action %}
+      {% include "users/components/danger_action.html" %}
     </div>
   </div>
 

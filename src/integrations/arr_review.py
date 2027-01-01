@@ -42,12 +42,12 @@ def review(request, kind):
     saved = request.user.arrconnection_set.filter(kind=kind).first()
     if not saved:
         messages.error(request, _("Enter the server address and API key first."))
-        return redirect("integrations")
+        return redirect("import_data")
     try:
         library = arr.fetch_library(kind, saved.url, helpers.decrypt(saved.token))
     except (requests.RequestException, ValueError):
         messages.error(request, _("Could not reach the server. Check the address and key."))
-        return redirect("integrations")
+        return redirect("import_data")
     media_type = arr.KINDS[kind][1]
     matches = dict(
         request.user.arrmatch_set.filter(kind=kind).values_list("key", "tmdb_id")
@@ -80,7 +80,7 @@ def review(request, kind):
                 kind, chosen, request.user.id, watched=request.POST.get("watched") == "1"
             )
             messages.info(request, _("The import has been queued."))
-        return redirect("integrations")
+        return redirect("import_data")
 
     query = request.GET.get("q", "")
     library = sorted(

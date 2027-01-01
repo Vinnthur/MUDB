@@ -31,4 +31,4 @@ class ExtrasTests(TestCase):
 
     def test_arr_settings_are_kept(self):
         self.user.arrconnection_set.create(kind="radarr", url="http://saved", token="t")
-        self.assertContains(self.client.get(reverse("integrations")), "http://saved")
+        self.assertContains(self.client.get(reverse("import_data")), "http://saved")

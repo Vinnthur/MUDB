@@ -97,8 +97,6 @@
             {% include "app/icons/server.svg" with classes="w-4 h-4 mr-2" %}
             {% trans "Emby" %}
           </button>
-          <button type="button" class="px-4 py-2 rounded-md text-sm cursor-pointer" :class="activeIntegration === 'radarr' ? 'bg-indigo-600 text-white' : 'bg-[#39404b] text-gray-300'" @click="activeIntegration = 'radarr'">Radarr</button>
-          <button type="button" class="px-4 py-2 rounded-md text-sm cursor-pointer" :class="activeIntegration === 'sonarr' ? 'bg-indigo-600 text-white' : 'bg-[#39404b] text-gray-300'" @click="activeIntegration = 'sonarr'">Sonarr</button>
         </div>
         <div x-cloak x-show="activeIntegration === 'jellyfin'" role="tabpanel">
           <div class="bg-[#39404b] p-5 rounded-lg mb-6">
@@ -277,8 +275,6 @@
             </div>
           </div>
         </div>
-        {% include "users/components/arr_panel.html" with kind="radarr" port="7878" %}
-        {% include "users/components/arr_panel.html" with kind="sonarr" port="8989" %}
         <div x-cloak x-show="activeIntegration === 'plex'" role="tabpanel">
           <div class="bg-[#39404b] p-5 rounded-lg mb-6">
             <div class="flex items-center mb-3">

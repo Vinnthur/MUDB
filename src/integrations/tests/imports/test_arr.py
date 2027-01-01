@@ -24,7 +24,7 @@ class ArrTests(TestCase):
     def test_pages_render(self):
         for name in ("episode_list", "movie_collections"):
             self.assertEqual(self.client.get(reverse(name, args=["a"])).status_code, 200)
-        self.assertContains(self.client.get(reverse("integrations")), "Sonarr")
+        self.assertContains(self.client.get(reverse("import_data")), "Sonarr")
 
     @patch("integrations.tasks.import_arr.delay")
     def test_view_queues_import(self, delay):

@@ -1,6 +1,7 @@
 import json
 import logging
 
+from django.utils import timezone
 from django.db import transaction
 from django.apps import apps
 from django.conf import settings
@@ -441,21 +442,90 @@ def clear_search_cache(request):
     return redirect("advanced")
 
 
+MEDIA_NAMES = (
+    "tv",
+    "season",
+    "movie",
+    "anime",
+    "manga",
+    "game",
+    "book",
+    "comic",
+    "boardgame",
+)
+
+
+def _confirmed(request):
+    """Check that a destructive action was confirmed."""
+    if request.user.is_demo or request.POST.get("confirmation") != "DELETE":
+        messages.error(request, _("Nothing was changed."))
+        return False
+    return True
+
+
 @require_POST
 def delete_all_media(request):
-    """Delete everything the user tracks, including its history."""
-    if request.user.is_demo or request.POST.get("confirmation") != "DELETE":
-        messages.error(request, _("Nothing was deleted."))
+    """Delete everything the user tracks, its history and collections."""
+    if not _confirmed(request):
         return redirect("advanced")
 
     app_models = apps.get_app_config("app")
     with transaction.atomic():
-        for name in ("tv", "movie", "anime", "manga", "game", "book", "comic", "boardgame"):
+        for name in MEDIA_NAMES:
             app_models.get_model(name).objects.filter(user=request.user).delete()
+        request.user.group_set.filter(kind="collection").delete()
+        request.user.itemorigin_set.all().delete()
         # Deleting creates history rows too, so these go last
         for model in app_models.get_models():
             if model.__name__.startswith("Historical"):
                 model.objects.filter(history_user_id=request.user.id).delete()
 
-    messages.success(request, _("All your media was deleted."))
+    messages.success(request, _("All your media and collections were deleted."))
+    return redirect("advanced")
+
+
+@require_POST
+def delete_all_ratings(request):
+    """Make everything unrated."""
+    if not _confirmed(request):
+        return redirect("advanced")
+
+    app_models = apps.get_app_config("app")
+    with transaction.atomic():
+        for name in MEDIA_NAMES:
+            app_models.get_model(name).objects.filter(user=request.user).update(
+                score=None
+            )
+
+    messages.success(request, _("All your ratings were deleted."))
+    return redirect("advanced")
+
+
+@require_POST
+def delete_all_watch_data(request):
+    """Mark everything as unwatched, keeping ratings and notes."""
+    if not _confirmed(request):
+        return redirect("advanced")
+
+    app_models = apps.get_app_config("app")
+    episode = app_models.get_model("episode")
+    with transaction.atomic():
+        episodes = episode.objects.filter(related_season__user=request.user)
+        episode_ids = list(episodes.values_list("id", flat=True))
+        episodes.delete()
+        episode.history.filter(id__in=episode_ids).delete()
+        for name in MEDIA_NAMES:
+            model = app_models.get_model(name)
+            fields = {field.name for field in model._meta.concrete_fields}
+            values = {"status": "Planning", "progress": 0}
+            values |= {"start_date": None, "end_date": None, "progressed_at": timezone.now()}
+            model.objects.filter(user=request.user).update(
+                **{key: value for key, value in values.items() if key in fields}
+            )
+        # Old history rows would still show in the journal and statistics
+        for model in app_models.get_models():
+            if model.__name__.startswith("Historical"):
+                model.objects.filter(history_user_id=request.user.id).delete()
+
+    messages.success(request, _("Everything is marked as unwatched."))
     return redirect("advanced")
