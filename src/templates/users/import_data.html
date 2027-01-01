@@ -182,9 +182,15 @@
             <input type="hidden" name="frequency" :value="importFrequency === 'xdays' ? importDays + 'days' : importFrequency">
             <input type="hidden" name="time" x-model="importTime">
             <input type="hidden" name="mode" x-model="importMode">
+            <select name="direction" class="w-full p-2 mb-3 bg-[#2a2f35] rounded-md text-sm">
+              <option value="pull">{% trans "Pull: import from Simkl" %}</option>
+              <option value="preview">{% trans "Preview (changes nothing)" %}</option>
+              <option value="push">{% trans "Push: send to Simkl" %}</option>
+              <option value="two-way">{% trans "Two way: newest change wins" %}</option>
+            </select>
             <button type="submit"
                     class="w-full px-4 py-2 text-sm rounded-md transition-colors cursor-pointer bg-indigo-600 text-white hover:bg-indigo-700">
-              {% trans "Connect with Simkl & Import" %}
+              {% trans "Connect with Simkl & Run" %}
             </button>
           </form>
         </div>

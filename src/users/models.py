@@ -201,6 +201,7 @@ class User(AbstractUser):
     # Media type preferences: Anime
     anime_enabled = models.BooleanField(default=True)
     merge_anime = models.BooleanField(default=False)
+    simkl_refresh = models.TextField(blank=True)
     form_memory = models.JSONField(default=dict, blank=True)
     merge_manga = models.BooleanField(default=False)
     collections_in_sidebar = models.BooleanField(default=False)

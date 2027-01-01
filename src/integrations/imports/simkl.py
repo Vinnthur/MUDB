@@ -158,10 +158,14 @@ class SimklImporter:
         """Get the user's list from Simkl."""
         url = f"{self.SIMKL_API_BASE_URL}/sync/all-items/"
         headers = {
-            "Authorization": f"Bearer: {self.token}",
-            "simkl-api-key": settings.SIMKL_ID,
+            "Authorization": f"Bearer {self.token}",
+            "simkl-api-key": settings.SIMKL_V2_ID,
+            "User-Agent": "mudb/1.0",
         }
         params = {
+            "client_id": settings.SIMKL_V2_ID,
+            "app-name": "mudb",
+            "app-version": "1.0",
             "extended": "full",
             "episode_watched_at": "yes",
             "memos": "yes",

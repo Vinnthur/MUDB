@@ -10,7 +10,7 @@ from app.mixins import disable_fetch_releases
 from app.models import MediaTypes
 from app.templatetags import app_tags
 from app import extras
-from integrations import arr_push
+from integrations import arr_push, simkl_sync
 from app.models import ItemOrigin
 from integrations.imports import (
     anilist,
@@ -125,9 +125,16 @@ def import_trakt(
 
 
 @shared_task(name="Import from SIMKL")
-def import_simkl(token, user_id, mode, username=None):  # noqa: ARG001
-    """Celery task for importing media data from SIMKL."""
-    return import_media(simkl.importer, token, user_id, mode)
+def import_simkl(user_id, mode="new", direction="pull", **_kwargs):
+    """Celery task for syncing with Simkl."""
+    user = get_user_model().objects.get(id=user_id)
+    if direction == "pull" and user.simkl_refresh:
+        token = simkl_sync.token_request(
+            grant_type="refresh_token",
+            refresh_token=helpers.decrypt(user.simkl_refresh),
+        )["access_token"]
+        return import_media(simkl.importer, helpers.encrypt(token), user_id, mode)
+    return simkl_sync.run(user, direction)
 
 
 @shared_task(name="Import from MyAnimeList")

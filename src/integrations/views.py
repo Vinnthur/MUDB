@@ -20,7 +20,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 import users
 from app import helpers as app_helpers
-from integrations import arr_push
+from integrations import arr_push, simkl_sync
 from integrations import exports, tasks
 from integrations.imports import anilist, helpers, simkl, trakt
 from integrations.webhooks import emby, jellyfin, plex
@@ -184,62 +184,60 @@ def import_trakt_export(request):
 
 @require_POST
 def simkl_oauth(request):
-    """View for initiating the SIMKL OAuth2 authorization flow."""
+    """Send the user to Simkl to authorise MUDB."""
+    if not settings.SIMKL_V2_ID or not settings.SIMKL_V2_SECRET:
+        messages.error(request, _("Set SIMKL_V2_ID and SIMKL_V2_SECRET first."))
+        return redirect("import_data")
     redirect_uri = app_helpers.build_absolute_app_url(
-        request,
-        reverse("import_simkl_private"),
+        request, reverse("import_simkl_private")
     )
-    url = "https://simkl.com/oauth/authorize"
-
-    state = {
-        "mode": request.POST["mode"],
-        "frequency": request.POST["frequency"],
-        "time": request.POST["time"],
+    state = secrets.token_urlsafe(32)
+    url, verifier = simkl_sync.authorize_url(redirect_uri, state)
+    request.session[state] = {
+        "verifier": verifier,
+        "redirect_uri": redirect_uri,
+        **{k: request.POST.get(k, "") for k in ("mode", "frequency", "time")},
+        "direction": request.POST.get("direction", "pull"),
     }
-    state_token = secrets.token_urlsafe(32)
-    request.session[state_token] = state
-
-    return redirect(
-        f"{url}?{
-            urlencode(
-                {
-                    'client_id': settings.SIMKL_ID,
-                    'redirect_uri': redirect_uri,
-                    'response_type': 'code',
-                    'state': state_token,
-                }
-            )
-        }",
-    )
+    return redirect(url)
 
 
 @require_GET
 def import_simkl_private(request):
-    """View for getting the SIMKL OAuth2 token."""
-    oauth_callback = simkl.get_token(request)
-    enc_token = helpers.encrypt(oauth_callback["access_token"])
-    state_token = request.GET["state"]
-
-    frequency = request.session[state_token]["frequency"]
-    mode = request.session[state_token]["mode"]
-    import_time = request.session[state_token]["time"]
-
-    if frequency == "once":
-        tasks.import_simkl.delay(token=enc_token, user_id=request.user.id, mode=mode)
-        messages.info(
-            request, _("The task to import media from Simkl has been queued.")
+    """Store the Simkl sign-in, then run or schedule what was chosen."""
+    chosen = request.session.pop(request.GET.get("state", ""), None)
+    if not chosen or "code" not in request.GET:
+        messages.error(request, _("Simkl sign-in was cancelled or expired."))
+        return redirect("import_data")
+    try:
+        tokens = simkl_sync.token_request(
+            grant_type="authorization_code",
+            code=request.GET["code"],
+            code_verifier=chosen["verifier"],
+            redirect_uri=chosen["redirect_uri"],
         )
-    else:
-        helpers.create_import_schedule(
-            oauth_callback["username"],
-            request,
-            mode,
-            frequency,
-            import_time,
-            "SIMKL",
-            task_kwargs={"token": enc_token},
-        )
-
+        request.user.simkl_refresh = helpers.encrypt(tokens["refresh_token"])
+        request.user.save(update_fields=["simkl_refresh"])
+        direction, mode = chosen["direction"], chosen["mode"] or "new"
+        if direction == "preview":
+            messages.info(request, simkl_sync.run(request.user, direction))
+        elif chosen["frequency"] in ("", "once"):
+            tasks.import_simkl.delay(
+                user_id=request.user.id, mode=mode, direction=direction
+            )
+            messages.info(request, _("The Simkl task has been queued."))
+        else:
+            helpers.create_import_schedule(
+                request.user.username,
+                request,
+                mode,
+                chosen["frequency"],
+                chosen["time"],
+                "SIMKL",
+                task_kwargs={"direction": direction},
+            )
+    except (requests.RequestException, KeyError):
+        messages.error(request, _("Simkl did not accept the request. Check the keys."))
     return redirect("import_data")
 
 

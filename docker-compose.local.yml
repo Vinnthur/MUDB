@@ -5,6 +5,8 @@ services:
     depends_on:
       - redis
     environment:
+      - SIMKL_V2_ID=${SIMKL_V2_ID}
+      - SIMKL_V2_SECRET=${SIMKL_V2_SECRET}
       - TZ=Europe/Prague
       - SECRET=${SECRET}
       - REDIS_URL=redis://redis:6379

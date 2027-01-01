@@ -567,6 +567,9 @@ ANILIST_SECRET = config(
     ),
 )
 
+SIMKL_V2_ID = config("SIMKL_V2_ID", default="")
+SIMKL_V2_SECRET = config("SIMKL_V2_SECRET", default="")
+
 SIMKL_ID = config(
     "SIMKL_ID",
     default=secret(
