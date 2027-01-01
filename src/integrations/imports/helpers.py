@@ -1,5 +1,6 @@
 import base64
 import datetime
+import re
 import hashlib
 import json
 import logging
@@ -475,6 +476,30 @@ def bulk_update_media(bulk_media_list, fields_by_media_type, user):
         )
 
 
+def schedule_fields(frequency, time, today):
+    """Return the crontab fields of a frequency, or None if it is unknown."""
+    fields = {
+        "hour": str(time.hour),
+        "minute": str(time.minute),
+        "day_of_week": "*",
+        "day_of_month": "*",
+    }
+    days = re.fullmatch(r"(\d{1,2})days", frequency)
+    if frequency == "twice":
+        fields["hour"] = f"{time.hour},{(time.hour + 12) % 24}"
+    elif frequency in ("2days", "every_2_days"):
+        fields["day_of_week"] = "*/2"
+    elif days and 2 <= int(days[1]) <= 28:
+        fields["day_of_month"] = f"*/{days[1]}"
+    elif frequency == "weekly":
+        fields["day_of_week"] = str(today.isoweekday() % 7)
+    elif frequency == "monthly":
+        fields["day_of_month"] = str(min(today.day, 28))
+    elif frequency != "daily":
+        return None
+    return fields
+
+
 def create_import_schedule(
     username,
     request,
@@ -506,10 +531,13 @@ def create_import_schedule(
         )
         return
 
+    fields = schedule_fields(frequency, import_time, timezone.localdate())
+    if not fields:
+        messages.error(request, _("Invalid schedule."))
+        return
+
     crontab, _created = CrontabSchedule.objects.get_or_create(
-        hour=import_time.hour,
-        minute=import_time.minute,
-        day_of_week="*" if frequency == "daily" else "*/2",
+        **fields,
         timezone=timezone.get_default_timezone(),
     )
 

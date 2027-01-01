@@ -8,7 +8,17 @@
     <input class="w-full p-2 bg-[#2a2f35] rounded-md" type="password" name="api_key" {% if not saved %}required{% endif %} autocomplete="off" placeholder="{% if saved %}{% trans 'API key saved (leave blank to keep it)' %}{% else %}{% trans 'API key (Settings > General)' %}{% endif %}">
     <label class="block"><input type="radio" name="watched" value="0" {% if not saved.watched %}checked{% endif %}> {% trans "Mark as unwatched (planning)" %}</label>
     <label class="block"><input type="radio" name="watched" value="1" {% if saved.watched %}checked{% endif %}> {% trans "Mark all as watched" %}</label>
-    <button class="px-4 py-2 bg-indigo-600 rounded-md cursor-pointer">{% trans "Import" %}</button>
+    <select name="direction" class="w-full p-2 bg-[#2a2f35] rounded-md">
+      <option value="pull">{% trans "Pull: import from this server" %}</option>
+      <option value="preview">{% trans "Preview a push (changes nothing)" %}</option>
+      <option value="push">{% trans "Push: add my titles to this server" %}</option>
+      <option value="two-way">{% trans "Two way: add what is missing on both sides" %}</option>
+    </select>
+    <label class="block"><input type="checkbox" name="unmonitored"> {% trans "Push as unmonitored" %}</label>
+    {% if kind == "radarr" %}<label class="block"><input type="checkbox" name="collections"> {% trans "Push entire collections" %}</label>{% endif %}
+    <input class="w-full p-2 bg-[#2a2f35] rounded-md" name="root" placeholder="{% trans 'Root folder for pushes (blank = first)' %}">
+    <input class="w-full p-2 bg-[#2a2f35] rounded-md" name="profile" placeholder="{% trans 'Quality profile for pushes (blank = first)' %}">
+    <button class="px-4 py-2 bg-indigo-600 rounded-md cursor-pointer">{% trans "Run" %}</button>
     <button name="manual" value="1" class="px-4 py-2 bg-[#2a2f35] rounded-md cursor-pointer">{% trans "Save and match manually" %}</button>
   </form>
 </div>

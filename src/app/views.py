@@ -15,7 +15,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from app import config, details, extras, grouping, hours, posters, helpers, history_processor, sync, tracking
+from app import stats_merge, config, details, extras, grouping, hours, posters, helpers, history_processor, sync, tracking
 from app import home as home_helpers
 from app import statistics as stats
 from app.forms import EpisodeForm, get_form_class
@@ -873,9 +873,6 @@ def statistics(request):
     )
 
     # Calculate all statistics from the retrieved data
-    media_type_distribution = stats.get_media_type_distribution(
-        media_count,
-    )
     score_distribution, top_rated = stats.get_score_distribution(user_media)
     status_distribution = stats.get_status_distribution(user_media)
     status_pie_chart_data = stats.get_status_pie_chart_data(
@@ -883,6 +880,19 @@ def statistics(request):
     )
     consumption_stats = stats.get_consumption_stats(user_media, media_count)
 
+    if request.user.merge_anime:
+        stats_merge.merge(
+            user_media,
+            media_count,
+            status_distribution,
+            score_distribution,
+            consumption_stats,
+        )
+        status_pie_chart_data = stats.get_status_pie_chart_data(status_distribution)
+
+    media_type_distribution = stats.get_media_type_distribution(
+        media_count,
+    )
     total = media_count["total"]
     in_progress_count = stats.get_status_total(
         status_distribution,

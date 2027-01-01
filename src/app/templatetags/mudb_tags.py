@@ -3,6 +3,7 @@
 from django import template
 from django.urls import reverse
 from django.utils.translation import gettext as _
+from django_celery_beat.models import PeriodicTask
 
 from app.models import Item
 from app.templatetags.app_tags import media_type_readable_plural
@@ -137,3 +138,13 @@ def origin_name(source):
 def item_origin(user, item):
     """Return where the user's title came from."""
     return user.itemorigin_set.filter(item=item).first()
+
+
+@register.simple_tag
+def schedules_for(user, source):
+    """Return the active import schedules of a source."""
+    return PeriodicTask.objects.filter(
+        task__iexact=f"Import from {source}",
+        kwargs__contains=f'"user_id": {user.id},',
+        enabled=True,
+    )

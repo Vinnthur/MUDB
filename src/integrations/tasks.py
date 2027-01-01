@@ -10,6 +10,7 @@ from app.mixins import disable_fetch_releases
 from app.models import MediaTypes
 from app.templatetags import app_tags
 from app import extras
+from integrations import arr_push
 from app.models import ItemOrigin
 from integrations.imports import (
     anilist,
@@ -195,3 +196,11 @@ def import_arr_selected(kind, entries, user_id, *, watched):
     """Celery task for importing the titles the user matched by hand."""
     user = get_user_model().objects.get(id=user_id)
     return arr.import_entries(kind, entries, user, watched=watched)
+
+
+@shared_task(name="Push to Radarr or Sonarr")
+def push_arr(kind, url, token, user_id, options):
+    """Celery task for adding tracked titles to Radarr or Sonarr."""
+    user = get_user_model().objects.get(id=user_id)
+    key = helpers.decrypt(token)
+    return arr_push.push(kind, url, key, user, options, dry_run=False)

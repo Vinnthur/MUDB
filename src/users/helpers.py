@@ -69,7 +69,15 @@ def get_next_run_info(periodic_task):
     next_run = cron_iter.get_next(datetime)
 
     # Determine frequency
-    if cron.day_of_week == "*":
+    if "," in str(cron.hour):
+        frequency = _("Twice a Day")
+    elif cron.day_of_month.startswith("*/"):
+        frequency = _("Every %(days)s days") % {"days": cron.day_of_month[2:]}
+    elif cron.day_of_month != "*":
+        frequency = _("Monthly")
+    elif cron.day_of_week.isdigit():
+        frequency = _("Weekly")
+    elif cron.day_of_week == "*":
         frequency = _("Every Day")
     elif cron.day_of_week == "*/2":
         frequency = _("Every 2 days")

@@ -20,7 +20,7 @@
   {% trans "Import TV shows and movies" as import_trakt_label %}
   {% trans "File uploads are not available for periodic imports" as periodic_upload_unavailable_label %}
   <div class="space-y-6"
-       x-data="{ importFrequency: 'once', importTime: '{% now "H:i" %}', importMode: 'new' }">
+       x-data="{ importDays: 2, importFrequency: 'once', importTime: '{% now "H:i" %}', importMode: 'new' }">
 
     {# Import settings #}
     <div class="bg-[#2a2f35] rounded-lg p-6">
@@ -38,9 +38,16 @@
                       class="w-full py-2 px-3 bg-[#2a2f35] rounded-md text-white text-sm border border-gray-600 focus:border-indigo-500 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 appearance-none">
                 <option value="once">{% trans "One Time Import" %}</option>
                 <option value="daily">{% trans "Every Day" %}</option>
-                <option value="2days">{% trans "Every 2 Days" %}</option>
+                <option value="twice">{% trans "Twice a Day" %}</option>
+                <option value="xdays">{% trans "Every X Days" %}</option>
+                <option value="weekly">{% trans "Weekly" %}</option>
+                <option value="monthly">{% trans "Monthly" %}</option>
               </select>
               {% include "app/icons/chevron-down.svg" with classes="absolute right-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" %}
+            </div>
+            <div x-cloak class="mt-4" x-show="importFrequency === 'xdays'">
+              <label class="block text-sm text-gray-400 mb-2">{% trans "Number of days" %}</label>
+              <input type="number" min="2" max="28" x-model="importDays" class="w-full py-2 px-3 bg-[#2a2f35] rounded-md text-white text-sm">
             </div>
             <div x-cloak class="mt-4" x-show="importFrequency !== 'once'">
               <label class="block text-sm text-gray-400 mb-2">{% trans "Import Time" %}</label>
@@ -89,6 +96,7 @@
         <div class="bg-[#39404b] p-4 rounded-lg"
              x-data="{ traktImportMethod: 'public' }">
           <div class="flex items-center mb-3">{% source_display "trakt" %}</div>
+          {% include "users/components/scheduled.html" with source="Trakt" %}
           <p class="text-sm text-gray-400 mb-3"
              x-text="traktImportMethod !== 'export' || importFrequency === 'once' ? '{{ import_trakt_label|escapejs }}' : '{{ periodic_upload_unavailable_label|escapejs }}'">
           </p>
@@ -108,7 +116,7 @@
                 x-show="traktImportMethod === 'public'"
                 action="{% url 'import_trakt_public' %}">
             {% csrf_token %}
-            <input type="hidden" name="frequency" x-model="importFrequency">
+            <input type="hidden" name="frequency" :value="importFrequency === 'xdays' ? importDays + 'days' : importFrequency">
             <input type="hidden" name="time" x-model="importTime">
             <input type="hidden" name="mode" x-model="importMode">
 
@@ -130,7 +138,7 @@
                 x-show="traktImportMethod === 'private'"
                 action="{% url 'trakt_oauth' %}">
             {% csrf_token %}
-            <input type="hidden" name="frequency" x-model="importFrequency">
+            <input type="hidden" name="frequency" :value="importFrequency === 'xdays' ? importDays + 'days' : importFrequency">
             <input type="hidden" name="time" x-model="importTime">
             <input type="hidden" name="mode" x-model="importMode">
 
@@ -146,7 +154,7 @@
                 action="{% url 'import_trakt_export' %}"
                 enctype="multipart/form-data">
             {% csrf_token %}
-            <input type="hidden" name="frequency" x-model="importFrequency">
+            <input type="hidden" name="frequency" :value="importFrequency === 'xdays' ? importDays + 'days' : importFrequency">
             <input type="hidden" name="time" x-model="importTime">
             <input type="hidden" name="mode" x-model="importMode">
             <label class="flex items-center justify-center w-full px-4 py-2 text-sm rounded-md transition-colors"
@@ -166,10 +174,11 @@
         {# Simkl #}
         <div class="bg-[#39404b] p-4 rounded-lg">
           <div class="flex items-center mb-3">{% source_display "simkl" %}</div>
+          {% include "users/components/scheduled.html" with source="SIMKL" %}
           <p class="text-sm text-gray-400 mb-3">{% trans "Import TV shows, movies and anime" %}</p>
           <form method="post" action="{% url 'simkl_oauth' %}">
             {% csrf_token %}
-            <input type="hidden" name="frequency" x-model="importFrequency">
+            <input type="hidden" name="frequency" :value="importFrequency === 'xdays' ? importDays + 'days' : importFrequency">
             <input type="hidden" name="time" x-model="importTime">
             <input type="hidden" name="mode" x-model="importMode">
             <button type="submit"
@@ -182,12 +191,13 @@
         {# MyAnimeList #}
         <div class="bg-[#39404b] p-4 rounded-lg">
           <div class="flex items-center mb-3">{% source_display "myanimelist" %}</div>
+          {% include "users/components/scheduled.html" with source="MyAnimeList" %}
           <p class="text-sm text-gray-400 mb-3">{% trans "Import anime and manga" %}</p>
           <form class="flex items-center"
                 method="post"
                 action="{% url 'import_mal' %}">
             {% csrf_token %}
-            <input type="hidden" name="frequency" x-model="importFrequency">
+            <input type="hidden" name="frequency" :value="importFrequency === 'xdays' ? importDays + 'days' : importFrequency">
             <input type="hidden" name="time" x-model="importTime">
             <input type="hidden" name="mode" x-model="importMode">
             <div class="flex w-full">
@@ -207,6 +217,7 @@
         <div class="bg-[#39404b] p-4 rounded-lg"
              x-data="{ usePrivateImport: false }">
           <div class="flex items-center mb-3">{% source_display "anilist" %}</div>
+          {% include "users/components/scheduled.html" with source="AniList" %}
           <p class="text-sm text-gray-400 mb-3">{% trans "Import anime and manga" %}</p>
 
           <div class="mb-3">
@@ -223,7 +234,7 @@
                 x-show="!usePrivateImport"
                 action="{% url 'import_anilist_public' %}">
             {% csrf_token %}
-            <input type="hidden" name="frequency" x-model="importFrequency">
+            <input type="hidden" name="frequency" :value="importFrequency === 'xdays' ? importDays + 'days' : importFrequency">
             <input type="hidden" name="time" x-model="importTime">
             <input type="hidden" name="mode" x-model="importMode">
 
@@ -245,7 +256,7 @@
                 x-show="usePrivateImport"
                 action="{% url 'import_anilist_oauth' %}">
             {% csrf_token %}
-            <input type="hidden" name="frequency" x-model="importFrequency">
+            <input type="hidden" name="frequency" :value="importFrequency === 'xdays' ? importDays + 'days' : importFrequency">
             <input type="hidden" name="time" x-model="importTime">
             <input type="hidden" name="mode" x-model="importMode">
 
@@ -259,12 +270,13 @@
         {# Kitsu #}
         <div class="bg-[#39404b] p-4 rounded-lg">
           <div class="flex items-center mb-3">{% source_display "kitsu" %}</div>
+          {% include "users/components/scheduled.html" with source="Kitsu" %}
           <p class="text-sm text-gray-400 mb-3">{% trans "Import anime and manga" %}</p>
           <form class="flex items-center"
                 method="post"
                 action="{% url 'import_kitsu' %}">
             {% csrf_token %}
-            <input type="hidden" name="frequency" x-model="importFrequency">
+            <input type="hidden" name="frequency" :value="importFrequency === 'xdays' ? importDays + 'days' : importFrequency">
             <input type="hidden" name="time" x-model="importTime">
             <input type="hidden" name="mode" x-model="importMode">
             <div class="relative flex-1">
@@ -306,7 +318,7 @@
                 action="{% url 'import_yamtrack' %}"
                 enctype="multipart/form-data">
             {% csrf_token %}
-            <input type="hidden" name="frequency" x-model="importFrequency">
+            <input type="hidden" name="frequency" :value="importFrequency === 'xdays' ? importDays + 'days' : importFrequency">
             <input type="hidden" name="time" x-model="importTime">
             <input type="hidden" name="mode" x-model="importMode">
             <label class="flex items-center justify-center w-full px-4 py-2 text-sm rounded-md transition-colors"
@@ -333,7 +345,7 @@
                 action="{% url 'import_hltb' %}"
                 enctype="multipart/form-data">
             {% csrf_token %}
-            <input type="hidden" name="frequency" x-model="importFrequency">
+            <input type="hidden" name="frequency" :value="importFrequency === 'xdays' ? importDays + 'days' : importFrequency">
             <input type="hidden" name="time" x-model="importTime">
             <input type="hidden" name="mode" x-model="importMode">
             <label class="flex items-center justify-center w-full px-4 py-2 text-sm rounded-md transition-colors"
@@ -353,12 +365,13 @@
         {# Steam #}
         <div class="bg-[#39404b] p-4 rounded-lg">
           <div class="flex items-center mb-3">{% source_display "steam" %}</div>
+          {% include "users/components/scheduled.html" with source="Steam" %}
           <p class="text-sm text-gray-400 mb-3">{% trans "Import games from your Steam library" %}</p>
           <form class="flex items-center"
                 method="post"
                 action="{% url 'import_steam' %}">
             {% csrf_token %}
-            <input type="hidden" name="frequency" x-model="importFrequency">
+            <input type="hidden" name="frequency" :value="importFrequency === 'xdays' ? importDays + 'days' : importFrequency">
             <input type="hidden" name="time" x-model="importTime">
             <input type="hidden" name="mode" x-model="importMode">
             <div class="relative flex-1">
@@ -395,7 +408,7 @@
                 action="{% url 'import_imdb' %}"
                 enctype="multipart/form-data">
             {% csrf_token %}
-            <input type="hidden" name="frequency" x-model="importFrequency">
+            <input type="hidden" name="frequency" :value="importFrequency === 'xdays' ? importDays + 'days' : importFrequency">
             <input type="hidden" name="time" x-model="importTime">
             <input type="hidden" name="mode" x-model="importMode">
             <label class="flex items-center justify-center w-full px-4 py-2 text-sm rounded-md transition-colors"
@@ -422,7 +435,7 @@
                 action="{% url 'import_goodreads' %}"
                 enctype="multipart/form-data">
             {% csrf_token %}
-            <input type="hidden" name="frequency" x-model="importFrequency">
+            <input type="hidden" name="frequency" :value="importFrequency === 'xdays' ? importDays + 'days' : importFrequency">
             <input type="hidden" name="time" x-model="importTime">
             <input type="hidden" name="mode" x-model="importMode">
             <label class="flex items-center justify-center w-full px-4 py-2 text-sm rounded-md transition-colors"
@@ -449,7 +462,7 @@
                 action="{% url 'import_netflix' %}"
                 enctype="multipart/form-data">
             {% csrf_token %}
-            <input type="hidden" name="frequency" x-model="importFrequency">
+            <input type="hidden" name="frequency" :value="importFrequency === 'xdays' ? importDays + 'days' : importFrequency">
             <input type="hidden" name="time" x-model="importTime">
             <input type="hidden" name="mode" x-model="importMode">
             <label class="flex items-center justify-center w-full px-4 py-2 text-sm rounded-md transition-colors"

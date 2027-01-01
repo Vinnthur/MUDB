@@ -1,0 +1,5 @@
+{% load i18n mudb_tags %}
+{% schedules_for user source as active %}
+{% for task in active %}
+  <p class="mb-2 p-2 rounded-md bg-[#2a2f35] text-sm text-emerald-400">✓ {% trans "Already scheduled" %}: {{ task.name }}</p>
+{% endfor %}

@@ -5,6 +5,7 @@ import logging
 import secrets
 from urllib.parse import urlencode
 
+import requests
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_not_required
@@ -19,6 +20,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 import users
 from app import helpers as app_helpers
+from integrations import arr_push
 from integrations import exports, tasks
 from integrations.imports import anilist, helpers, simkl, trakt
 from integrations.webhooks import emby, jellyfin, plex
@@ -681,6 +683,29 @@ def import_arr(request, kind):
         )
         if "manual" in request.POST:
             return redirect("arr_review", kind=kind)
+        direction = request.POST.get("direction", "pull")
+        options = {
+            "unmonitored": "unmonitored" in request.POST,
+            "collections": "collections" in request.POST,
+            "root": request.POST.get("root", "").strip(),
+            "profile": request.POST.get("profile", "").strip(),
+        }
+        if direction == "preview":
+            try:
+                messages.info(
+                    request,
+                    arr_push.push(
+                        kind, url, api_key, request.user, options, dry_run=True
+                    ),
+                )
+            except (requests.RequestException, ValueError):
+                messages.error(request, _("Could not reach the server."))
+            return redirect("import_data")
+        if direction in ("push", "two-way"):
+            tasks.push_arr.delay(kind, url, token, request.user.id, options)
+            messages.info(request, _("The push has been queued."))
+        if direction == "push":
+            return redirect("import_data")
         tasks.import_arr.delay(
             kind,
             url,
