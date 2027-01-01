@@ -27,6 +27,10 @@ def metadata(media_id, media_type):
         "related": {},
     }
 
+    if extra := getattr(item, "extra", None):
+        response["synopsis"] = extra.description or response["synopsis"]
+        response["genres"] = [t.strip() for t in extra.tags.split(",") if t.strip()]
+
     if media_type in {MediaTypes.TV.value, MediaTypes.SEASON.value}:
         num_episodes = 0
         season_items = get_season_items(media_id)
@@ -98,6 +102,7 @@ def build_season_response(season, episodes_response, season_episodes):
         "max_progress": season_episodes.count(),
         "score": None,
         "score_count": None,
+        "synopsis": getattr(season, "extra", None) and season.extra.description,
         "details": {
             "episodes": season_episodes.count(),
         },
@@ -106,7 +111,7 @@ def build_season_response(season, episodes_response, season_episodes):
 
 def get_season_episodes(season):
     """Get all episodes for a season."""
-    return models.Item.objects.filter(
+    return models.Item.objects.select_related("extra").filter(
         media_id=season.media_id,
         source=Sources.MANUAL.value,
         media_type=MediaTypes.EPISODE.value,
@@ -151,7 +156,7 @@ def process_episodes(season_metadata, tracked_episodes):
             "air_date": episode["air_date"],
             "image": episode["image"],
             "title": episode["title"],
-            "overview": "No synopsis available.",
+            "overview": episode.get("overview") or "No synopsis available.",
             "history": tracked_episodes.get(episode_number, []),
         }
         episodes_metadata.append(episode_data)
@@ -165,7 +170,8 @@ def build_episodes_response(season_episodes):
         {
             "media_id": episode.media_id,
             "source": Sources.MANUAL.value,
-            "title": episode.title,
+            "title": getattr(episode, "extra", None) and episode.extra.name or episode.title,
+            "overview": getattr(episode, "extra", None) and episode.extra.description,
             "image": episode.image,
             "episode_number": episode.episode_number,
             "air_date": None,

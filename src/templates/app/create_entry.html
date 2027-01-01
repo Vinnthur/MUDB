@@ -129,6 +129,13 @@
           </div>
         </div>
 
+        <div class="space-y-3">
+          <textarea class="w-full p-2 bg-[#39404b] rounded-md text-white" name="description" rows="3" placeholder="{% trans 'Description' %}"></textarea>
+          <input class="w-full p-2 bg-[#39404b] rounded-md text-white" name="tags" placeholder="{% trans 'Tags, separated by commas' %}">
+          <input class="w-full p-2 bg-[#39404b] rounded-md text-white" name="episode_name" placeholder="{% trans 'Episode name (episodes only)' %}">
+          <textarea class="w-full p-2 bg-[#39404b] rounded-md text-white" name="episode_names" rows="4" placeholder="{% trans 'Seasons only: episode names, one per line' %}"></textarea>
+        </div>
+
         <!-- Title field (TV, Movie, Anime, Manga, Game, Book) -->
         <div x-show="showField('title')">
           <label class="block text-sm font-medium mb-2 text-gray-300">{% trans "Title" %}</label>

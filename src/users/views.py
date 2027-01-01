@@ -444,7 +444,7 @@ def clear_search_cache(request):
 @require_POST
 def delete_all_media(request):
     """Delete everything the user tracks, including its history."""
-    if request.user.is_demo or request.POST.get("confirm") != "DELETE":
+    if request.user.is_demo or request.POST.get("confirmation") != "DELETE":
         messages.error(request, _("Nothing was deleted."))
         return redirect("advanced")
 

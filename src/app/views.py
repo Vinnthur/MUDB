@@ -15,7 +15,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from app import config, details, extras, grouping, helpers, history_processor, sync, tracking
+from app import config, details, extras, grouping, posters, helpers, history_processor, sync, tracking
 from app import home as home_helpers
 from app import statistics as stats
 from app.forms import EpisodeForm, get_form_class
@@ -721,6 +721,7 @@ def create_entry(request):
         if image:
             media.item.image = image
             media.item.save(update_fields=["image"])
+        posters.save_manual_details(media.item, request.POST)
         msg = _("%(item)s added successfully.") % {"item": media.item}
         messages.success(request, msg)
         logger.info(msg)

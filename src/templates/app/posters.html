@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Posters" %} - MUDB{% endblock title %}
+{% block content %}
+  <h1 class="text-3xl font-bold mb-4">{% trans "Posters" %}: {{ item.title }}</h1>
+  <img class="w-32 rounded-md mb-4" src="{{ item.image }}" alt="">
+  <form method="post" enctype="multipart/form-data" class="space-y-3 mb-6">
+    {% csrf_token %}
+    <input class="w-full p-2 bg-[#39404b] rounded-md" name="url" placeholder="{% trans 'Image URL' %}">
+    <input type="file" name="image_file" accept="image/jpeg,image/png,image/gif,image/webp">
+    <button class="px-4 py-2 bg-indigo-600 rounded-md cursor-pointer">{% trans "Use this image" %}</button>
+    <button name="reset" value="1" class="px-4 py-2 bg-[#39404b] rounded-md cursor-pointer">{% trans "Reset to default" %}</button>
+  </form>
+  <form method="post" class="media-grid">
+    {% csrf_token %}
+    {% for image in options %}
+      <button name="url" value="{{ image }}" class="cursor-pointer"><img class="rounded-md w-full" src="{{ image }}" alt="" loading="lazy"></button>
+    {% endfor %}
+  </form>
+{% endblock content %}

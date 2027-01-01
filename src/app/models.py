@@ -8,6 +8,7 @@ from django.core.validators import (
     MaxValueValidator,
     MinValueValidator,
 )
+from django.dispatch import receiver
 from django.db import models
 from django.db.models import (
     CheckConstraint,
@@ -2153,3 +2154,22 @@ class ArrMatch(models.Model):
     kind = models.CharField(max_length=10)
     key = models.CharField(max_length=20)
     tmdb_id = models.PositiveIntegerField()
+
+
+class ItemExtra(models.Model):
+    """Hand-written details and the chosen poster of an item (MUDB)."""
+
+    item = models.OneToOneField(Item, on_delete=models.CASCADE, related_name="extra")
+    name = models.CharField(max_length=200, blank=True)
+    description = models.TextField(blank=True)
+    tags = models.CharField(max_length=500, blank=True)
+    poster = models.CharField(max_length=500, blank=True)
+
+
+@receiver(models.signals.pre_save, sender=Item)
+def keep_chosen_poster(sender, instance, **kwargs):  # noqa: ARG001
+    """Stop metadata refreshes from replacing a chosen poster."""
+    if instance.pk:
+        extra = ItemExtra.objects.filter(item_id=instance.pk).exclude(poster="").first()
+        if extra:
+            instance.image = extra.poster

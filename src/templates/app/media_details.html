@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load app_tags %}
+{% load app_tags mudb_tags %}
 {% load humanize %}
 {% load i18n %}
 
@@ -20,7 +20,10 @@
       <div class="w-full md:w-1/4 max-w-62.5 mx-auto md:mx-0">
         <img alt="{{ media.title }}"
              class="w-full rounded-lg shadow-lg bg-[#2a2f35] object-cover"
-             src="{{ media.image }}">
+             src="{% chosen_item media as chosen %}{{ chosen.image|default:media.image }}">
+        {% if chosen %}
+          <a class="block mt-2 text-sm text-center text-indigo-400" href="{% url 'posters' chosen.id %}">{% trans "Change poster" %}</a>
+        {% endif %}
 
         <div class="mt-4 relative flex items-stretch"
              x-data="{ trackOpen: false, createOpen: false, menuOpen: false }"
@@ -455,17 +458,22 @@
         {% if media.related %}
           {% for name, related_items in media.related.items %}
             {% if related_items %}
-              <section class="mb-8"
+              <section class="mb-8" x-data="{ showAll: false }"
                        x-show="tab === 'overview' || tab === 'related-{{ forloop.counter }}'">
                 <h2 class="text-xl font-bold mb-4">{{ name|related_section_label }}</h2>
+                {% if name == "recommendations" %}
+                  <label class="block mb-3 text-sm text-gray-400"><input type="checkbox" x-model="showAll"> {% trans "Also show titles that aren't in my library" %}</label>
+                {% endif %}
                 <div class="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-4">
                   {% for result in related_items %}
+                    <div {% if name == "recommendations" and not result.media %}x-show="showAll" x-cloak{% endif %}>
                     {# Set active to highlight the current movie in a collection. Avoid TV media, since seasons have same ID as the parent show #}
                     {% if media_type == MediaTypes.MOVIE.value %}
                       {% include "app/components/media_card.html" with item=result.item title=result.item.season_title|default:result.item.title media=result.media active=media.media_id|str_equals:result.item.media_id %}
                     {% else %}
                       {% include "app/components/media_card.html" with item=result.item title=result.item.season_title|default:result.item.title media=result.media %}
                     {% endif %}
+                    </div>
                   {% endfor %}
                 </div>
               </section>

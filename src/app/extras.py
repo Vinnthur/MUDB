@@ -50,6 +50,15 @@ def tracked_items(user):
     return Item.objects.filter(id__in=ids).order_by("media_type", "title")
 
 
+def tracked_or_child(user, item_id):
+    """Return an item the user tracks, including seasons and episodes of a show."""
+    item = get_object_or_404(Item, id=item_id)
+    shows = tracked_items(user).filter(source=item.source, media_id=item.media_id)
+    if not shows.exists() and not user.season_set.filter(item=item).exists():
+        raise Http404
+    return item
+
+
 @require_POST
 def create_group(request):
     """Create a collection or franchise."""

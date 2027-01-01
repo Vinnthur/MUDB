@@ -4,6 +4,7 @@ from django import template
 from django.urls import reverse
 from django.utils.translation import gettext as _
 
+from app.models import Item
 from app.templatetags.app_tags import media_type_readable_plural
 
 register = template.Library()
@@ -107,3 +108,15 @@ def group_entries(user):
 def entry_for(entries, item):
     """Look up the entry of an item."""
     return entries.get(item.id)
+
+
+@register.simple_tag
+def chosen_item(media):
+    """Return the stored item behind a details page, if there is one."""
+    return Item.objects.filter(
+        media_id=str(media.get("media_id")),
+        source=media.get("source"),
+        media_type=media.get("media_type"),
+        season_number=media.get("season_number"),
+        episode_number=None,
+    ).first()
