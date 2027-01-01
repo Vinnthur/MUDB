@@ -201,6 +201,7 @@ class User(AbstractUser):
     # Media type preferences: Anime
     anime_enabled = models.BooleanField(default=True)
     merge_anime = models.BooleanField(default=False)
+    form_memory = models.JSONField(default=dict, blank=True)
     merge_manga = models.BooleanField(default=False)
     collections_in_sidebar = models.BooleanField(default=False)
     seasons_in_tv = models.BooleanField(default=False)
@@ -704,6 +705,8 @@ class User(AbstractUser):
             "imdb": "Import from IMDB",
             "goodreads": "Import from GoodReads",
             "netflix": "Import from Netflix",
+            "radarr": "Import from Radarr",
+            "sonarr": "Import from Sonarr",
         }
 
         # Reverse mapping to get source from task name

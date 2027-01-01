@@ -1,6 +1,7 @@
 import json
 import logging
 
+from django.http import HttpResponse
 from django.utils import timezone
 from django.db import transaction
 from django.apps import apps
@@ -529,3 +530,19 @@ def delete_all_watch_data(request):
 
     messages.success(request, _("Everything is marked as unwatched."))
     return redirect("advanced")
+
+
+@require_POST
+def remember_forms(request):
+    """Keep the choices made on the import page."""
+    if len(request.body) > 20_000:
+        return HttpResponse(status=413)
+    try:
+        values = json.loads(request.body)
+    except ValueError:
+        return HttpResponse(status=400)
+    if not isinstance(values, dict):
+        return HttpResponse(status=400)
+    request.user.form_memory = values
+    request.user.save(update_fields=["form_memory"])
+    return HttpResponse(status=204)

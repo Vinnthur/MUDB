@@ -2,8 +2,11 @@
 {% saved_arr user kind as saved %}
 <div class="bg-[#39404b] p-4 rounded-lg">
   <h3 class="font-medium mb-3">{{ kind|title }}</h3>
+  {% include "users/components/scheduled.html" with source=kind %}
   <form method="post" action="{% url 'import_arr' kind %}" class="space-y-3">
     {% csrf_token %}
+    <input type="hidden" name="frequency" :value="importFrequency === 'xdays' ? importDays + 'days' : importFrequency">
+    <input type="hidden" name="time" x-model="importTime">
     <input class="w-full p-2 bg-[#2a2f35] rounded-md" type="url" name="url" value="{{ saved.url }}" required placeholder="http://host.docker.internal:{{ port }}">
     <input class="w-full p-2 bg-[#2a2f35] rounded-md" type="password" name="api_key" {% if not saved %}required{% endif %} autocomplete="off" placeholder="{% if saved %}{% trans 'API key saved (leave blank to keep it)' %}{% else %}{% trans 'API key (Settings > General)' %}{% endif %}">
     <label class="block"><input type="radio" name="watched" value="0" {% if not saved.watched %}checked{% endif %}> {% trans "Mark as unwatched (planning)" %}</label>

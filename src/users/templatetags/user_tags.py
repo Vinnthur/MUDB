@@ -63,6 +63,8 @@ SOURCES_CONFIG = {
 def source_display(source_name):
     """Generate HTML display for a media source with logo and name."""
     info = SOURCES_CONFIG.get(source_name)
+    if source_name in ("radarr", "sonarr"):
+        return format_html('<h4 class="font-medium">{}</h4>', source_name.title())
     if not info:
         return ""
 

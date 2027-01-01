@@ -1,4 +1,5 @@
 {% extends "users/base.html" %}
+{% load static %}
 {% load user_tags %}
 {% load app_tags %}
 {% load i18n %}
@@ -19,7 +20,7 @@
   {% trans "Import Netflix watch history" as import_netflix_watch_history_label %}
   {% trans "Import TV shows and movies" as import_trakt_label %}
   {% trans "File uploads are not available for periodic imports" as periodic_upload_unavailable_label %}
-  <div class="space-y-6"
+  <div class="space-y-6" id="remember-forms" data-url="{% url 'remember_forms' %}" data-token="{{ csrf_token }}"
        x-data="{ importDays: 2, importFrequency: 'once', importTime: '{% now "H:i" %}', importMode: 'new' }">
 
     {# Import settings #}
@@ -597,4 +598,6 @@
       </div>
     </div>
   </div>
+  {{ user.form_memory|json_script:"form_memory" }}
+  <script src="{% static 'js/rememberForms.js' %}{% get_static_file_mtime 'js/rememberForms.js' %}"></script>
 {% endblock settings_content %}

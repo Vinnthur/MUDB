@@ -204,3 +204,32 @@ def push_arr(kind, url, token, user_id, options):
     user = get_user_model().objects.get(id=user_id)
     key = helpers.decrypt(token)
     return arr_push.push(kind, url, key, user, options, dry_run=False)
+
+
+def _run_arr(kind, user_id, direction, options):
+    """Run a scheduled pull or push with the saved connection."""
+    user = get_user_model().objects.get(id=user_id)
+    saved = user.arrconnection_set.get(kind=kind)
+    key = helpers.decrypt(saved.token)
+    messages = []
+    if direction in ("push", "two-way"):
+        messages.append(
+            arr_push.push(kind, saved.url, key, user, options, dry_run=False)
+        )
+    if direction in ("pull", "two-way"):
+        messages.append(
+            arr.import_library(kind, saved.url, key, user, watched=saved.watched)
+        )
+    return " ".join(messages)
+
+
+@shared_task(name="Import from Radarr")
+def schedule_radarr(user_id, direction, options, **_kwargs):
+    """Scheduled Radarr sync."""
+    return _run_arr("radarr", user_id, direction, options)
+
+
+@shared_task(name="Import from Sonarr")
+def schedule_sonarr(user_id, direction, options, **_kwargs):
+    """Scheduled Sonarr sync."""
+    return _run_arr("sonarr", user_id, direction, options)

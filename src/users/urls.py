@@ -22,6 +22,7 @@ urlpatterns = [
     path("settings/import", views.import_data, name="import_data"),
     path("settings/export", views.export_data, name="export_data"),
     path("settings/advanced", views.advanced, name="advanced"),
+    path("remember_forms", views.remember_forms, name="remember_forms"),
     path("delete_all_ratings", views.delete_all_ratings, name="delete_all_ratings"),
     path(
         "delete_all_watch_data",

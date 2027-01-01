@@ -701,6 +701,18 @@ def import_arr(request, kind):
             except (requests.RequestException, ValueError):
                 messages.error(request, _("Could not reach the server."))
             return redirect("import_data")
+        frequency = request.POST.get("frequency", "once")
+        if frequency != "once":
+            helpers.create_import_schedule(
+                request.user.username,
+                request,
+                "new",
+                frequency,
+                request.POST.get("time", ""),
+                kind.title(),
+                task_kwargs={"direction": direction, "options": options},
+            )
+            return redirect("import_data")
         if direction in ("push", "two-way"):
             tasks.push_arr.delay(kind, url, token, request.user.id, options)
             messages.info(request, _("The push has been queued."))
