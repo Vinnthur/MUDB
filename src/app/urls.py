@@ -14,6 +14,7 @@ urlpatterns = [
         views.movie_collections,
         name="movie_collections",
     ),
+    path("<str:username>/tv/episodes", views.episode_list, name="episode_list"),
     path("search", views.media_search, name="search"),
     path(
         "details/<source:source>/<media_type:media_type>/<str:media_id>/<str:title>",

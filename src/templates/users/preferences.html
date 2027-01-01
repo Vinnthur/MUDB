@@ -182,6 +182,39 @@
         <input type="checkbox" name="merge_anime" {% if user.merge_anime %}checked{% endif %}>
       </label>
 
+      <label class="mb-2 flex items-center justify-between p-3 bg-[#39404b] rounded-md cursor-pointer">
+        <span class="text-sm font-medium text-gray-200">{% trans "Show manga within Comics" %}</span>
+        <input type="checkbox" name="merge_manga" {% if user.merge_manga %}checked{% endif %}>
+      </label>
+      <label class="mb-2 flex items-center justify-between p-3 bg-[#39404b] rounded-md cursor-pointer">
+        <span class="text-sm font-medium text-gray-200">{% trans "Show Collections in the sidebar" %}</span>
+        <input type="checkbox" name="collections_in_sidebar" {% if user.collections_in_sidebar %}checked{% endif %}>
+      </label>
+      <label class="mb-2 flex items-center justify-between p-3 bg-[#39404b] rounded-md cursor-pointer">
+        <span class="text-sm font-medium text-gray-200">{% trans "Show TV Seasons as a tab on TV Shows" %}</span>
+        <input type="checkbox" name="seasons_in_tv" {% if user.seasons_in_tv %}checked{% endif %}>
+      </label>
+      <label class="mb-2 flex items-center justify-between p-3 bg-[#39404b] rounded-md cursor-pointer">
+        <span class="text-sm font-medium text-gray-200">{% trans "Show Boardgames as a tab on Games" %}</span>
+        <input type="checkbox" name="boardgames_in_games" {% if user.boardgames_in_games %}checked{% endif %}>
+      </label>
+      <label class="mb-2 flex items-center justify-between p-3 bg-[#39404b] rounded-md cursor-pointer">
+        <span class="text-sm font-medium text-gray-200">{% trans "Show Comics as a tab on Books" %}</span>
+        <input type="checkbox" name="comics_in_books" {% if user.comics_in_books %}checked{% endif %}>
+      </label>
+      <label class="mb-2 flex items-center justify-between p-3 bg-[#39404b] rounded-md cursor-pointer">
+        <span class="text-sm font-medium text-gray-200">{% trans "Show Manga as a tab on Books" %}</span>
+        <input type="checkbox" name="manga_in_books" {% if user.manga_in_books %}checked{% endif %}>
+      </label>
+      <label class="mb-5 flex items-center justify-between p-3 bg-[#39404b] rounded-md">
+        <span class="text-sm font-medium text-gray-200">{% trans "Name of the TV Shows page" %}</span>
+        <select name="tv_label" class="bg-[#2c3136] rounded-md p-1 text-sm">
+          <option {% if user.tv_label == "TV Shows" %}selected{% endif %}>TV Shows</option>
+          <option {% if user.tv_label == "Shows" %}selected{% endif %}>Shows</option>
+          <option {% if user.tv_label == "TV" %}selected{% endif %}>TV</option>
+        </select>
+      </label>
+
       {# Date Format #}
       <div class="mb-5">
         <div class="flex items-center justify-between p-3 bg-[#39404b] rounded-md">

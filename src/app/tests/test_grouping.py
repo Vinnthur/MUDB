@@ -4,6 +4,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from app.models import Anime, Item, Movie
+from app.templatetags.mudb_tags import page_tabs, sidebar_entries
 from users.models import User
 
 
@@ -38,3 +39,22 @@ class GroupingTests(TestCase):
     def test_collections(self, _):
         response = self.client.get(reverse("movie_collections", args=["u"]))
         self.assertContains(response, "Saga")
+
+
+class NavigationTests(TestCase):
+    def test_every_option(self):
+        user = User.objects.create_user(
+            username="n", password="p", tv_label="Shows", merge_manga=True,
+            collections_in_sidebar=True, seasons_in_tv=True,
+            boardgames_in_games=True, comics_in_books=True, manga_in_books=True,
+        )
+        self.client.force_login(user)
+        for kind in ("tv", "season", "game", "boardgame", "book", "comic"):
+            response = self.client.get(reverse("medialist", args=["n", kind]))
+            self.assertContains(response, "Shows")
+        entries = [e["media_type"] for e in sidebar_entries(user)]
+        self.assertIn("collections", entries)
+        for hidden in ("season", "boardgame", "comic", "manga"):
+            self.assertNotIn(hidden, entries)
+        tabs = [t["media_type"] for t in page_tabs(user, "comic")]
+        self.assertEqual(tabs, ["book", "comic"])

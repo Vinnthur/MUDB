@@ -657,3 +657,24 @@ def emby_webhook(request, token):
     processor = emby.EmbyWebhookProcessor()
     processor.process_payload(payload, user)
     return HttpResponse(status=200)
+
+
+@require_POST
+def import_arr(request, kind):
+    """Queue an import from Radarr or Sonarr."""
+    url = request.POST.get("url", "").strip()
+    api_key = request.POST.get("api_key", "").strip()
+    if request.user.is_demo or kind not in ("radarr", "sonarr"):
+        messages.error(request, _("This import is not available."))
+    elif not url.startswith(("http://", "https://")) or not api_key:
+        messages.error(request, _("A server URL and API key are required."))
+    else:
+        tasks.import_arr.delay(
+            kind,
+            url,
+            helpers.encrypt(api_key),
+            request.user.id,
+            watched=request.POST.get("watched") == "1",
+        )
+        messages.info(request, _("The import has been queued."))
+    return redirect("integrations")

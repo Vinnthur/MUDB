@@ -1,0 +1,11 @@
+{% load i18n %}
+<div x-cloak x-show="activeIntegration === '{{ kind }}'" role="tabpanel">
+  <form method="post" action="{% url 'import_arr' kind %}" class="space-y-3">
+    {% csrf_token %}
+    <input class="w-full p-2 bg-[#39404b] rounded-md" type="url" name="url" required placeholder="http://host.docker.internal:{{ port }}">
+    <input class="w-full p-2 bg-[#39404b] rounded-md" type="password" name="api_key" required autocomplete="off" placeholder="{% trans 'API key (Settings > General)' %}">
+    <label class="block"><input type="radio" name="watched" value="0" checked> {% trans "Mark as unwatched (planning)" %}</label>
+    <label class="block"><input type="radio" name="watched" value="1"> {% trans "Mark all as watched" %}</label>
+    <button class="px-4 py-2 bg-indigo-600 rounded-md cursor-pointer">{% trans "Import" %}</button>
+  </form>
+</div>

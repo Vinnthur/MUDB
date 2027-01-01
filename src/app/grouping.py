@@ -34,20 +34,22 @@ def _sort(media_list, sort):
     return known + [m for m in ordered if getattr(m, sort, None) is None]
 
 
-def merge_anime(media_list, media_type, **filters):
-    """Add anime series to the TV list, or anime movies to the movie list."""
-    anime = BasicMedia.objects.get_media_list(media_type="anime", **filters)
-    wanted = [m for m in anime if _is_movie(m) == (media_type == "movie")]
-    BasicMedia.objects.annotate_max_progress(wanted, "anime")
+def merge(media_list, media_type, other_type, **filters):
+    """Add anime to TV or movies, or manga to comics."""
+    other = BasicMedia.objects.get_media_list(media_type=other_type, **filters)
+    if other_type == "anime":
+        other = [m for m in other if _is_movie(m) == (media_type == "movie")]
+    other = list(other)
+    BasicMedia.objects.annotate_max_progress(other, other_type)
     own = list(media_list)
     BasicMedia.objects.annotate_max_progress(own, media_type)
-    return _sort(own + wanted, filters["sort_filter"])
+    return _sort(own + other, filters["sort_filter"])
 
 
 def movie_collections(user):
     """Group the user's TMDB movies by TMDB collection."""
     movies = user.movie_set.filter(item__source="tmdb").select_related("item")
-    tracked = {str(m.item.media_id) for m in movies}
+    tracked = {str(m.item.media_id): m for m in movies.order_by("created_at")}
     collections = {}
     for movie in movies:
         data = _metadata(movie.item)
@@ -59,7 +61,7 @@ def movie_collections(user):
         if name and name not in collections:
             parts = data["related"].get(name, [])
             collections[name] = [
-                {**part, "tracked": str(part["media_id"]) in tracked}
+                {**part, "entry": tracked.get(str(part["media_id"]))}
                 for part in parts
             ]
     return sorted(collections.items())

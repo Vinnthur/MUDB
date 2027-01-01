@@ -1,0 +1,9 @@
+{% load mudb_tags %}
+{% page_tabs target_user current as tabs %}
+{% if tabs %}
+  <nav class="flex gap-2 mb-6">
+    {% for tab in tabs %}
+      <a href="{{ tab.url }}" class="px-4 py-2 rounded-md text-sm {% if tab.active %}bg-indigo-600 text-white{% else %}bg-[#39404b] text-gray-300{% endif %}">{{ tab.display_name }}</a>
+    {% endfor %}
+  </nav>
+{% endif %}

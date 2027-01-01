@@ -277,6 +277,15 @@ def preferences(request):
         request.user.language = language
 
     request.user.merge_anime = "merge_anime" in request.POST
+    request.user.merge_manga = "merge_manga" in request.POST
+    request.user.collections_in_sidebar = "collections_in_sidebar" in request.POST
+    request.user.seasons_in_tv = "seasons_in_tv" in request.POST
+    request.user.boardgames_in_games = "boardgames_in_games" in request.POST
+    request.user.comics_in_books = "comics_in_books" in request.POST
+    request.user.manga_in_books = "manga_in_books" in request.POST
+    tv_label = request.POST.get("tv_label")
+    if tv_label in ("TV Shows", "Shows", "TV"):
+        request.user.tv_label = tv_label
     request.user.show_adult_titles = "show_adult_titles" in request.POST
 
     media_types_checked = request.POST.getlist("media_types_checkboxes")

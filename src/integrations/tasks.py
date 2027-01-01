@@ -11,6 +11,7 @@ from app.models import MediaTypes
 from app.templatetags import app_tags
 from integrations.imports import (
     anilist,
+    arr,
     goodreads,
     helpers,
     hltb,
@@ -171,3 +172,10 @@ def import_goodreads(file, user_id, mode):
 def import_netflix(file, user_id, mode):
     """Celery task for importing the Netflix watch history."""
     return import_media(netflix.importer, file, user_id, mode)
+
+
+@shared_task(name="Import from Radarr or Sonarr")
+def import_arr(kind, url, token, user_id, *, watched):
+    """Celery task for importing a Radarr or Sonarr library."""
+    user = get_user_model().objects.get(id=user_id)
+    return arr.import_library(kind, url, helpers.decrypt(token), user, watched=watched)

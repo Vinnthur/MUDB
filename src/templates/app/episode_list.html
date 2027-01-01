@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load app_tags i18n %}
+
+{% block title %}{% trans "Episodes" %} - MUDB{% endblock title %}
+
+{% block content %}
+  <h1 class="text-3xl font-bold mb-6">{% trans "Episodes" %}</h1>
+  {% include "app/components/page_tabs.html" with current="episode" %}
+  <ul class="space-y-2">
+    {% for episode in episodes %}
+      <li class="flex items-center gap-3 p-2 bg-[#2a2f35] rounded-md">
+        <img class="w-12 rounded" src="{{ episode.item.image }}" alt="" loading="lazy">
+        <span class="grow">{{ episode.item.title }} · S{{ episode.item.season_number }}E{{ episode.item.episode_number }}</span>
+        {% if episode.end_date %}<span class="text-sm text-gray-400">✓ {{ episode.end_date|date_format:target_user }}</span>{% endif %}
+      </li>
+    {% empty %}
+      <li class="text-gray-400">{% trans "No watched episodes yet." %}</li>
+    {% endfor %}
+  </ul>
+  {% if episodes.has_next %}
+    <a class="inline-block mt-4 text-indigo-400" href="?page={{ episodes.next_page_number }}">{% trans "Older episodes" %}</a>
+  {% endif %}
+{% endblock content %}

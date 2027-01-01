@@ -201,6 +201,17 @@ class User(AbstractUser):
     # Media type preferences: Anime
     anime_enabled = models.BooleanField(default=True)
     merge_anime = models.BooleanField(default=False)
+    merge_manga = models.BooleanField(default=False)
+    collections_in_sidebar = models.BooleanField(default=False)
+    seasons_in_tv = models.BooleanField(default=False)
+    boardgames_in_games = models.BooleanField(default=False)
+    comics_in_books = models.BooleanField(default=False)
+    manga_in_books = models.BooleanField(default=False)
+    tv_label = models.CharField(
+        max_length=10,
+        default="TV Shows",
+        choices=[(name, name) for name in ("TV Shows", "Shows", "TV")],
+    )
     anime_layout = models.CharField(
         max_length=20,
         default=LayoutChoices.TABLE,

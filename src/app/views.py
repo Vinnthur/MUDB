@@ -225,11 +225,17 @@ def media_list(request, username, media_type):
         search_notes=request.user == target_user,
     )
 
-    merged = target_user.merge_anime and media_type in ("tv", "movie")
+    other_type = None
+    if target_user.merge_anime and media_type in ("tv", "movie"):
+        other_type = "anime"
+    elif target_user.merge_manga and media_type == "comic":
+        other_type = "manga"
+    merged = other_type is not None
     if merged:
-        media_queryset = grouping.merge_anime(
+        media_queryset = grouping.merge(
             media_queryset,
             media_type,
+            other_type,
             user=target_user,
             status_filter=status_filter,
             sort_filter=sort_filter,
@@ -295,10 +301,31 @@ def movie_collections(request, username):
         raise Http404(msg)
     context = {
         "media_type": "movie",
+        "nav_key": "collections",
         "target_user": target_user,
         "collections": grouping.movie_collections(target_user),
     }
     return render(request, "app/movie_collections.html", context)
+
+
+@require_GET
+def episode_list(request, username):
+    """Return the watched episodes, newest first."""
+    target_user = get_object_or_404(User, username=username)
+    if request.user != target_user and target_user.profile_private:
+        msg = "User not found"
+        raise Http404(msg)
+    episodes = (
+        Episode.objects.filter(related_season__user=target_user)
+        .select_related("item")
+        .order_by("-end_date", "-created_at")
+    )
+    context = {
+        "media_type": "episode",
+        "target_user": target_user,
+        "episodes": Paginator(episodes, 50).get_page(request.GET.get("page")),
+    }
+    return render(request, "app/episode_list.html", context)
 
 
 @require_GET

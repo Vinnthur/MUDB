@@ -3,6 +3,7 @@ from django.urls import path
 from integrations import views
 
 urlpatterns = [
+    path("import/arr/<str:kind>", views.import_arr, name="import_arr"),
     path("import/trakt-oauth", views.trakt_oauth, name="trakt_oauth"),
     path(
         "import/trakt/private",

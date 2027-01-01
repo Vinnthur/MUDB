@@ -11,7 +11,7 @@
 {% block content %}
   <h1 class="text-3xl font-bold mb-6">
     {% if request.user != target_user %}{{ target_user.username }}'s{% endif %}
-    {{ media_type|media_type_readable_plural }}
+    {% if media_type == "tv" %}{{ target_user.tv_label }}{% else %}{{ media_type|media_type_readable_plural }}{% endif %}
   </h1>
 
   <div x-data="{ sort: '{{ current_sort }}', status: '{{ current_status }}', layout: '{{ current_layout }}', search: '{{ request.GET.search|default:''|escapejs }}', statusLabels: { {% for value, label in status_choices %} '{{ value }}': '{{ label }}' {% if not forloop.last %},{% endif %}  {% endfor %} }, sortLabels: { {% for value, label in sort_choices %} '{{ value }}': '{{ label }}' {% if not forloop.last %},{% endif %}  {% endfor %} } }">
@@ -24,12 +24,7 @@
       <input type="hidden" name="layout" x-model="layout">
     </form>
 
-    {% if media_type == "movie" %}
-      <div class="flex gap-4 mb-6">
-        <span class="text-white font-semibold">{% trans "Library" %}</span>
-        <a class="text-gray-400" href="{% url 'movie_collections' target_user.username %}">{% trans "Collections" %}</a>
-      </div>
-    {% endif %}
+    {% include "app/components/page_tabs.html" with current=media_type %}
 
     <div class="flex flex-col md:flex-row gap-4 mb-6">
       <!-- Search -->
