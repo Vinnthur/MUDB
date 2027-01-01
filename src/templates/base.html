@@ -96,13 +96,13 @@
                     {% if target_user is None or target_user == request.user %}
                       <a href="{{ item.url }}"
                          class="flex items-center space-x-3 px-4 py-2 rounded-md transition-colors duration-200 text-sm {% if item.active %}text-white bg-[#2c3136]{% else %}text-gray-400 hover:text-white hover:bg-[#23272b]{% endif %}">
-                        {% if item.media_type == 'collections' %}{% include 'app/icons/list.svg' with classes='w-5 h-5' %}{% else %}{% icon item.media_type is_active=item.active %}{% endif %}
+                        {% if item.media_type == 'collections' or item.media_type == 'franchises' %}{% include 'app/icons/list.svg' with classes='w-5 h-5' %}{% else %}{% icon item.media_type is_active=item.active %}{% endif %}
                         <span>{{ item.display_name }}</span>
                       </a>
                     {% else %}
                       <a href="{{ item.url }}"
                          class="flex items-center space-x-3 px-4 py-2 rounded-md transition-colors duration-200 text-sm text-gray-400 hover:text-white hover:bg-[#23272b]">
-                        {% if item.media_type == 'collections' %}{% include 'app/icons/list.svg' with classes='w-5 h-5' %}{% else %}{% icon item.media_type is_active=False %}{% endif %}
+                        {% if item.media_type == 'collections' or item.media_type == 'franchises' %}{% include 'app/icons/list.svg' with classes='w-5 h-5' %}{% else %}{% icon item.media_type is_active=False %}{% endif %}
                         <span>{{ item.display_name }}</span>
                       </a>
                     {% endif %}

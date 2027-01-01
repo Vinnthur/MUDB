@@ -1,6 +1,6 @@
 from django.urls import path, register_converter
 
-from app import converters, views
+from app import converters, extras, views
 
 register_converter(converters.MediaTypeChecker, "media_type")
 register_converter(converters.SourceChecker, "source")
@@ -14,7 +14,11 @@ urlpatterns = [
         views.movie_collections,
         name="movie_collections",
     ),
-    path("<str:username>/tv/episodes", views.episode_list, name="episode_list"),
+    path("<str:username>/tv/episodes", extras.episode_list, name="episode_list"),
+    path("<str:username>/franchises", extras.franchises, name="franchises"),
+    path("groups/new", extras.create_group, name="create_group"),
+    path("groups/<int:group_id>/delete", extras.delete_group, name="delete_group"),
+    path("uploads/<str:name>", extras.uploaded_image, name="uploaded_image"),
     path("search", views.media_search, name="search"),
     path(
         "details/<source:source>/<media_type:media_type>/<str:media_id>/<str:title>",

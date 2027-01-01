@@ -65,3 +65,4 @@ def movie_collections(user):
                 for part in parts
             ]
     return sorted(collections.items())
+

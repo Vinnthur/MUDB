@@ -664,17 +664,27 @@ def import_arr(request, kind):
     """Queue an import from Radarr or Sonarr."""
     url = request.POST.get("url", "").strip()
     api_key = request.POST.get("api_key", "").strip()
+    saved = request.user.arrconnection_set.filter(kind=kind).first()
+    # Only reuse the saved key for the server it was saved for
+    if not api_key and saved and saved.url == url:
+        api_key = helpers.decrypt(saved.token)
     if request.user.is_demo or kind not in ("radarr", "sonarr"):
         messages.error(request, _("This import is not available."))
     elif not url.startswith(("http://", "https://")) or not api_key:
         messages.error(request, _("A server URL and API key are required."))
     else:
+        watched = request.POST.get("watched") == "1"
+        token = helpers.encrypt(api_key)
+        request.user.arrconnection_set.update_or_create(
+            kind=kind,
+            defaults={"url": url, "token": token, "watched": watched},
+        )
         tasks.import_arr.delay(
             kind,
             url,
-            helpers.encrypt(api_key),
+            token,
             request.user.id,
-            watched=request.POST.get("watched") == "1",
+            watched=watched,
         )
         messages.info(request, _("The import has been queued."))
     return redirect("integrations")

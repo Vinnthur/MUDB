@@ -34,6 +34,8 @@ def _hidden(user, enabled):
 def _entry(user, key):
     if key == "collections":
         name, url = _("Collections"), reverse("movie_collections", args=[user.username])
+    elif key == "franchises":
+        name, url = _("Franchises"), reverse("franchises", args=[user.username])
     elif key == "episode":
         name, url = _("Episodes"), reverse("episode_list", args=[user.username])
     else:
@@ -50,6 +52,8 @@ def sidebar_entries(user, current=""):
     keys = [key for key in enabled if key not in hidden]
     if user.collections_in_sidebar and "movie" in keys:
         keys.insert(keys.index("movie") + 1, "collections")
+    if user.group_set.filter(kind="franchise").exists():
+        keys.append("franchises")
     parent = TABS.get(current, (None, None))[0]
     active = parent if current in hidden else current
     return [{**_entry(user, key), "active": key == active} for key in keys]
@@ -81,3 +85,9 @@ def page_tabs(user, current):
         {**_entry(user, key), "active": key == current}
         for key in [parent, *children]
     ]
+
+
+@register.simple_tag
+def saved_arr(user, kind):
+    """Return the saved Radarr or Sonarr settings."""
+    return user.arrconnection_set.filter(kind=kind).first()

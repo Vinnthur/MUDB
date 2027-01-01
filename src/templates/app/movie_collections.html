@@ -6,6 +6,7 @@
 {% block content %}
   <h1 class="text-3xl font-bold mb-6">{% trans "Collections" %}</h1>
   {% include "app/components/page_tabs.html" with current="collections" %}
+  {% include "app/components/groups.html" %}
   {% for name, parts in collections %}
     <h2 class="text-xl font-semibold mt-6 mb-3">{{ name }}</h2>
     <ul class="flex gap-4 overflow-x-auto pb-2">

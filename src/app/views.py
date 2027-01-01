@@ -15,7 +15,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from app import config, details, grouping, helpers, history_processor, sync, tracking
+from app import config, details, extras, grouping, helpers, history_processor, sync, tracking
 from app import home as home_helpers
 from app import statistics as stats
 from app.forms import EpisodeForm, get_form_class
@@ -304,28 +304,9 @@ def movie_collections(request, username):
         "nav_key": "collections",
         "target_user": target_user,
         "collections": grouping.movie_collections(target_user),
+        "groups": target_user.group_set.filter(kind="collection").prefetch_related("items"),
     }
     return render(request, "app/movie_collections.html", context)
-
-
-@require_GET
-def episode_list(request, username):
-    """Return the watched episodes, newest first."""
-    target_user = get_object_or_404(User, username=username)
-    if request.user != target_user and target_user.profile_private:
-        msg = "User not found"
-        raise Http404(msg)
-    episodes = (
-        Episode.objects.filter(related_season__user=target_user)
-        .select_related("item")
-        .order_by("-end_date", "-created_at")
-    )
-    context = {
-        "media_type": "episode",
-        "target_user": target_user,
-        "episodes": Paginator(episodes, 50).get_page(request.GET.get("page")),
-    }
-    return render(request, "app/episode_list.html", context)
 
 
 @require_GET
@@ -702,7 +683,18 @@ def create_entry(request):
     """Return the form for manually adding media items."""
     if request.method == "GET":
         media_types = MediaTypes.values
-        return render(request, "app/create_entry.html", {"media_types": media_types})
+        context = {
+            "media_types": media_types,
+            "group_items": extras.tracked_items(request.user),
+        }
+        return render(request, "app/create_entry.html", context)
+
+    image = None
+    if upload := request.FILES.get("image_file"):
+        image = extras.save_image(upload)
+        if not image:
+            messages.error(request, _("Use a JPG, PNG, GIF or WebP under 10 MB."))
+            return redirect("create_entry")
 
     try:
         media = tracking.track_manual_media(request.user, request.POST)
@@ -726,6 +718,9 @@ def create_entry(request):
             % {"media_name": media_name},
         )
     else:
+        if image:
+            media.item.image = image
+            media.item.save(update_fields=["image"])
         msg = _("%(item)s added successfully.") % {"item": media.item}
         messages.success(request, msg)
         logger.info(msg)

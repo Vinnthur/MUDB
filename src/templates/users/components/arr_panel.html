@@ -1,11 +1,12 @@
-{% load i18n %}
+{% load i18n mudb_tags %}
+{% saved_arr user kind as saved %}
 <div x-cloak x-show="activeIntegration === '{{ kind }}'" role="tabpanel">
   <form method="post" action="{% url 'import_arr' kind %}" class="space-y-3">
     {% csrf_token %}
-    <input class="w-full p-2 bg-[#39404b] rounded-md" type="url" name="url" required placeholder="http://host.docker.internal:{{ port }}">
-    <input class="w-full p-2 bg-[#39404b] rounded-md" type="password" name="api_key" required autocomplete="off" placeholder="{% trans 'API key (Settings > General)' %}">
-    <label class="block"><input type="radio" name="watched" value="0" checked> {% trans "Mark as unwatched (planning)" %}</label>
-    <label class="block"><input type="radio" name="watched" value="1"> {% trans "Mark all as watched" %}</label>
+    <input class="w-full p-2 bg-[#39404b] rounded-md" type="url" name="url" value="{{ saved.url }}" required placeholder="http://host.docker.internal:{{ port }}">
+    <input class="w-full p-2 bg-[#39404b] rounded-md" type="password" name="api_key" {% if not saved %}required{% endif %} autocomplete="off" placeholder="{% if saved %}{% trans 'API key saved (leave blank to keep it)' %}{% else %}{% trans 'API key (Settings > General)' %}{% endif %}">
+    <label class="block"><input type="radio" name="watched" value="0" {% if not saved.watched %}checked{% endif %}> {% trans "Mark as unwatched (planning)" %}</label>
+    <label class="block"><input type="radio" name="watched" value="1" {% if saved.watched %}checked{% endif %}> {% trans "Mark all as watched" %}</label>
     <button class="px-4 py-2 bg-indigo-600 rounded-md cursor-pointer">{% trans "Import" %}</button>
   </form>
 </div>

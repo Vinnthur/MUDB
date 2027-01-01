@@ -2125,3 +2125,22 @@ class BoardGame(Media):
     """Model for board games."""
 
     tracker = FieldTracker()
+
+
+class Group(models.Model):
+    """A hand-made collection or franchise (MUDB)."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    name = models.CharField(max_length=100)
+    kind = models.CharField(max_length=10)
+    items = models.ManyToManyField(Item)
+
+
+class ArrConnection(models.Model):
+    """Saved Radarr or Sonarr settings; the API key is encrypted."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    kind = models.CharField(max_length=10)
+    url = models.URLField()
+    token = models.TextField()
+    watched = models.BooleanField(default=False)

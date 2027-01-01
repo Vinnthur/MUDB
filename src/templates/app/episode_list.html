@@ -6,18 +6,35 @@
 {% block content %}
   <h1 class="text-3xl font-bold mb-6">{% trans "Episodes" %}</h1>
   {% include "app/components/page_tabs.html" with current="episode" %}
-  <ul class="space-y-2">
+  <form method="get" class="flex flex-wrap gap-4 mb-6">
+    <input class="grow p-2 bg-[#39404b] rounded-md" name="search" value="{{ search }}" placeholder="{% trans 'Search episodes in your list...' %}">
+    <select name="status" class="p-2 bg-[#39404b] rounded-md" onchange="this.form.submit()">
+      <option>All</option>
+      {% for value, label in statuses %}<option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <select name="sort" class="p-2 bg-[#39404b] rounded-md" onchange="this.form.submit()">
+      <option value="end_date">{% trans "End Date" %}</option>
+      <option value="title" {% if sort == "title" %}selected{% endif %}>{% trans "Title" %}</option>
+      <option value="score" {% if sort == "score" %}selected{% endif %}>{% trans "Season Rating" %}</option>
+    </select>
+    <input type="hidden" name="layout" value="{{ layout }}">
+    <div class="flex rounded-md overflow-hidden">
+      <a class="p-2 {% if layout == 'grid' %}bg-indigo-600{% else %}bg-[#39404b]{% endif %}" href="?{{ params }}&layout=grid">{% trans "Grid" %}</a>
+      <a class="p-2 {% if layout == 'table' %}bg-indigo-600{% else %}bg-[#39404b]{% endif %}" href="?{{ params }}&layout=table">{% trans "Table" %}</a>
+    </div>
+  </form>
+  <ul class="{% if layout == 'grid' %}grid grid-cols-2 md:grid-cols-4 gap-4{% else %}space-y-2{% endif %}">
     {% for episode in episodes %}
-      <li class="flex items-center gap-3 p-2 bg-[#2a2f35] rounded-md">
-        <img class="w-12 rounded" src="{{ episode.item.image }}" alt="" loading="lazy">
+      <li class="p-2 bg-[#2a2f35] rounded-md {% if layout == 'table' %}flex items-center gap-3{% endif %}">
+        <img class="rounded {% if layout == 'table' %}w-12{% else %}w-full{% endif %}" src="{{ episode.item.image }}" alt="" loading="lazy">
         <span class="grow">{{ episode.item.title }} · S{{ episode.item.season_number }}E{{ episode.item.episode_number }}</span>
-        {% if episode.end_date %}<span class="text-sm text-gray-400">✓ {{ episode.end_date|date_format:target_user }}</span>{% endif %}
+        {% if episode.end_date %}<span class="block text-sm text-gray-400">✓ {{ episode.end_date|date_format:target_user }}</span>{% endif %}
       </li>
     {% empty %}
-      <li class="text-gray-400">{% trans "No watched episodes yet." %}</li>
+      <li class="text-gray-400">{% trans "No episodes found." %}</li>
     {% endfor %}
   </ul>
   {% if episodes.has_next %}
-    <a class="inline-block mt-4 text-indigo-400" href="?page={{ episodes.next_page_number }}">{% trans "Older episodes" %}</a>
+    <a class="inline-block mt-4 text-indigo-400" href="?{{ params }}&layout={{ layout }}&page={{ episodes.next_page_number }}">{% trans "Next page" %}</a>
   {% endif %}
 {% endblock content %}

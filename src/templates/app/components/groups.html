@@ -1,0 +1,23 @@
+{% load app_tags i18n %}
+{% for group in groups %}
+  <div class="flex items-center gap-3 mt-6 mb-3">
+    <h2 class="text-xl font-semibold">{{ group.name }}</h2>
+    {% if request.user == target_user %}
+      <form method="post" action="{% url 'delete_group' group.id %}">
+        {% csrf_token %}
+        <input type="hidden" name="kind" value="{{ group.kind }}">
+        <button class="text-sm text-red-400 cursor-pointer">{% trans "Delete" %}</button>
+      </form>
+    {% endif %}
+  </div>
+  <ul class="flex gap-4 overflow-x-auto pb-2">
+    {% for item in group.items.all %}
+      <li class="w-32 shrink-0">
+        <a href="{% url 'media_details' item.source item.media_type item.media_id item.title|slugify|default:'item' %}">
+          <img class="rounded-md w-full" src="{{ item.image }}" alt="" loading="lazy">
+          <span class="text-sm">{{ item.title }}</span>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+{% endfor %}
