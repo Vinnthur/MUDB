@@ -442,6 +442,9 @@
   .my-5 {
     margin-block: calc(var(--spacing) * 5);
   }
+  .my-6 {
+    margin-block: calc(var(--spacing) * 6);
+  }
   .-me-0\.5 {
     margin-inline-end: calc(var(--spacing) * -0.5);
   }

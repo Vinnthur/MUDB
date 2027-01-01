@@ -1,4 +1,5 @@
 import logging
+from app.hours import fetch_runtimes  # noqa: F401
 from datetime import timedelta
 
 from celery import shared_task

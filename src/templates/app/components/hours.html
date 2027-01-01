@@ -1,0 +1,12 @@
+{% load i18n %}
+<div class="bg-[#2a2f35] rounded-lg p-6 my-6">
+  <h2 class="text-lg font-semibold mb-1">{% trans "Hours watched" %}: {{ hours.total }}</h2>
+  {% if hours.missing %}
+    <p class="text-sm text-yellow-400">{% blocktrans with count=hours.missing %}Still looking up {{ count }} runtimes. Refresh in a few minutes.{% endblocktrans %}</p>
+  {% endif %}
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
+    <div class="h-60"><canvas id="hoursTotal"></canvas></div>
+    <div class="h-60"><canvas id="hoursMonthly"></canvas></div>
+  </div>
+</div>
+{{ hours|json_script:"hours_data" }}

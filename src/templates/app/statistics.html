@@ -177,6 +177,7 @@
       </div>
     {% endif %}
 
+    {% include "app/components/hours.html" %}
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
       <!-- Media Type Distribution Section -->
       <div class="bg-[#2a2f35] rounded-lg p-6">
@@ -295,5 +296,6 @@
   {{ status_distribution|json_script:"status_distribution" }}
   {{ score_distribution|json_script:"score_distribution" }}
 
+  <script src="{% static 'js/hours-chart.js' %}{% get_static_file_mtime 'js/hours-chart.js' %}"></script>
   <script src="{% static 'js/statistics-charts.js' %}{% get_static_file_mtime 'js/statistics-charts.js' %}"></script>
 {% endblock js %}

@@ -15,7 +15,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from app import config, details, extras, grouping, posters, helpers, history_processor, sync, tracking
+from app import config, details, extras, grouping, hours, posters, helpers, history_processor, sync, tracking
 from app import home as home_helpers
 from app import statistics as stats
 from app.forms import EpisodeForm, get_form_class
@@ -907,6 +907,7 @@ def statistics(request):
         "date_format_values": DateFormatChoices.values,
     }
 
+    context["hours"] = hours.hours_watched(request.user, start_date, end_date)
     return render(request, "app/statistics.html", context)
 
 
