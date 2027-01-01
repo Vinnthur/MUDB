@@ -2173,3 +2173,14 @@ def keep_chosen_poster(sender, instance, **kwargs):  # noqa: ARG001
         extra = ItemExtra.objects.filter(item_id=instance.pk).exclude(poster="").first()
         if extra:
             instance.image = extra.poster
+
+
+class ItemOrigin(models.Model):
+    """Where a user's title was first imported from, and what it was called."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    item = models.ForeignKey(Item, on_delete=models.CASCADE)
+    source = models.CharField(max_length=30)
+    title = models.CharField(max_length=500, blank=True)
+    year = models.PositiveIntegerField(null=True)
+    key = models.CharField(max_length=20, blank=True)

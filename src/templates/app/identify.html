@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load i18n mudb_tags %}
+{% block title %}{% trans "Identify" %} - MUDB{% endblock title %}
+{% block content %}
+  <h1 class="text-3xl font-bold mb-4">{% trans "Identify" %}</h1>
+  <div class="p-4 mb-4 bg-[#2a2f35] rounded-md">
+    <p class="text-sm text-gray-400">{% trans "Original" %} ({{ origin.source|origin_name }})</p>
+    <p class="text-lg">{{ origin.title|default:item.title }} {% if origin.year %}({{ origin.year }}){% endif %}</p>
+    <p class="text-sm text-gray-400">{% trans "Currently matched to" %}: {{ item.title }} (TMDB {{ item.media_id }})</p>
+  </div>
+  <form method="get" class="flex gap-2 mb-4">
+    <input class="grow p-2 bg-[#39404b] rounded-md" name="q" value="{{ query }}">
+    <button class="px-4 py-2 bg-indigo-600 rounded-md cursor-pointer">{% trans "Search The Movie Database" %}</button>
+  </form>
+  <form method="post" class="media-grid">
+    {% csrf_token %}
+    {% for result in results %}
+      <button name="media_id" value="{{ result.media_id }}" class="text-left cursor-pointer">
+        <img class="rounded-md w-full" src="{{ result.image }}" alt="" loading="lazy">
+        <span class="text-sm">{{ result.title }} {% if result.year %}({{ result.year }}){% endif %}</span>
+      </button>
+    {% empty %}
+      <p class="text-gray-400">{% trans "Nothing found." %}</p>
+    {% endfor %}
+  </form>
+{% endblock content %}

@@ -120,3 +120,20 @@ def chosen_item(media):
         season_number=media.get("season_number"),
         episode_number=None,
     ).first()
+
+
+ORIGIN_NAMES = {"radarr": "Radarr", "sonarr": "Sonarr", "imdb": "IMDb", "mal": "MyAnimeList"}
+
+
+@register.filter
+def origin_name(source):
+    """Return the readable name of an import source."""
+    if not source:
+        return _("Unknown")
+    return ORIGIN_NAMES.get(source, source.title())
+
+
+@register.simple_tag
+def item_origin(user, item):
+    """Return where the user's title came from."""
+    return user.itemorigin_set.filter(item=item).first()

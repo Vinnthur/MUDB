@@ -9,6 +9,8 @@ import events
 from app.mixins import disable_fetch_releases
 from app.models import MediaTypes
 from app.templatetags import app_tags
+from app import extras
+from app.models import ItemOrigin
 from integrations.imports import (
     anilist,
     arr,
@@ -71,6 +73,7 @@ def import_media(
 
     # Celery tasks run outside a request, so build the warnings, errors and
     # summary in the user's language instead of LANGUAGE_CODE
+    before = set(extras.tracked_items(user).values_list("id", flat=True))
     with translation.override(user.language):
         with disable_fetch_releases():
             if oauth_username is None:
@@ -90,6 +93,12 @@ def import_media(
                 )
 
         events.tasks.reload_calendar.delay()
+        source = importer_func.__module__.rsplit(".", 1)[-1]
+        source = "csv" if source == "yamtrack" else source
+        ItemOrigin.objects.bulk_create(
+            ItemOrigin(user=user, item=item, source=source, title=item.title)
+            for item in extras.tracked_items(user).exclude(id__in=before)
+        )
 
         return format_import_message(imported_counts, warnings)
 

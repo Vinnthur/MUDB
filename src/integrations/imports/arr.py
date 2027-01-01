@@ -5,7 +5,7 @@ import logging
 import requests
 from django.conf import settings
 
-from app.models import TV, Item, Movie, Status
+from app.models import TV, Item, ItemOrigin, Movie, Status
 
 logger = logging.getLogger(__name__)
 
@@ -25,6 +25,7 @@ def fetch_library(kind, url, api_key):
         {
             "key": str(entry.get("tvdbId") if kind == "sonarr" else entry.get("tmdbId")),
             "title": entry["title"],
+            "original": entry["title"],
             "year": entry.get("year"),
             "tmdbId": entry.get("tmdbId"),
             "images": entry.get("images", []),
@@ -68,7 +69,14 @@ def import_entries(kind, entries, user, *, watched):
             media_type=media_type,
             defaults={"title": entry["title"], "image": poster or settings.IMG_NONE},
         )
+        origin = {
+            "source": kind,
+            "title": entry.get("original", entry["title"]),
+            "year": entry.get("year"),
+            "key": entry.get("key", ""),
+        }
         if model.objects.filter(item=item, user=user).exists():
+            ItemOrigin.objects.get_or_create(user=user, item=item, defaults=origin)
             skipped += 1
             continue
         media = model(
@@ -87,5 +95,6 @@ def import_entries(kind, entries, user, *, watched):
                 media.delete()
             failed += 1
             continue
+        ItemOrigin.objects.get_or_create(user=user, item=item, defaults=origin)
         added += 1
     return f"Added {added}, already tracked {skipped}, failed {failed}."

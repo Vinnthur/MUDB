@@ -403,6 +403,19 @@
                 </div>
               </div>
             {% endfor %}
+            {% chosen_item media as chosen %}
+            {% if chosen and request.user.is_authenticated %}
+              {% item_origin request.user chosen as origin %}
+              <div class="flex justify-between gap-x-4 px-4 py-2.5">
+                <h3 class="text-xs font-semibold text-gray-400 uppercase shrink-0 mt-0.5">{% trans "Origin" %}</h3>
+                <div class="text-right text-sm">
+                  {% if origin %}{{ origin.source|origin_name }}{% elif chosen.source == "manual" %}{% trans "Custom entry" %}{% else %}{% trans "Unknown" %}{% endif %}
+                  {% if chosen.source == "tmdb" and chosen.media_type == "movie" or chosen.source == "tmdb" and chosen.media_type == "tv" %}
+                    <a class="block text-indigo-400" href="{% url 'identify' chosen.id %}">{% trans "Identify" %}</a>
+                  {% endif %}
+                </div>
+              </div>
+            {% endif %}
             <div class="flex justify-between gap-x-4 px-4 py-2.5">
               <h3 class="text-xs font-semibold text-gray-400 uppercase shrink-0 mt-0.5">{% trans "Provider" %}</h3>
               <a href="{{ media.source_url }}"
