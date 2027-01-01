@@ -56,7 +56,13 @@
         }
       },
     
+      isGroup() {
+        return ['collection', 'franchise'].includes(this.mediaType);
+      },
+
       showField(field) {
+        if (this.isGroup()) return false;
+
         // TV Show fields
         if (this.mediaType === 'tv') {
           return ['title', 'image', 'score', 'status', 'notes'].includes(field);
@@ -107,7 +113,7 @@
     
         return true;
       }
-    }" @submit.prevent="validateForm() && $event.target.submit()">
+    }" @submit.prevent="if (isGroup()) $event.target.action = '{% url 'create_group' %}'; validateForm() && $event.target.submit()">
     {# djlint:on #}
     {% csrf_token %}
     <input type="hidden" name="media_type" :value="mediaType">
@@ -126,14 +132,33 @@
                 <span class="text-sm font-medium">{{ media_type|media_type_readable }}</span>
               </button>
             {% endfor %}
+            <button type="button" @click="mediaType = 'collection'" :class="mediaType === 'collection' ? 'bg-indigo-600 border-indigo-500 text-white' : 'border-gray-600 text-gray-300 hover:bg-[#39404b]'"
+                    class="flex items-center gap-2 p-3 rounded-md border transition-colors cursor-pointer">
+              {% include "app/icons/list.svg" with classes="w-5 h-5" %}
+              <span class="text-sm font-medium">{% trans "Collection" %}</span>
+            </button>
+            <button type="button" @click="mediaType = 'franchise'" :class="mediaType === 'franchise' ? 'bg-indigo-600 border-indigo-500 text-white' : 'border-gray-600 text-gray-300 hover:bg-[#39404b]'"
+                    class="flex items-center gap-2 p-3 rounded-md border transition-colors cursor-pointer">
+              {% include "app/icons/list.svg" with classes="w-5 h-5" %}
+              <span class="text-sm font-medium">{% trans "Franchise" %}</span>
+            </button>
           </div>
         </div>
 
         <div class="space-y-3">
-          <textarea class="w-full p-2 bg-[#39404b] rounded-md text-white" name="description" rows="3" placeholder="{% trans 'Description' %}"></textarea>
-          <input class="w-full p-2 bg-[#39404b] rounded-md text-white" name="tags" placeholder="{% trans 'Tags, separated by commas' %}">
-          <input class="w-full p-2 bg-[#39404b] rounded-md text-white" name="episode_name" placeholder="{% trans 'Episode name (episodes only)' %}">
-          <textarea class="w-full p-2 bg-[#39404b] rounded-md text-white" name="episode_names" rows="4" placeholder="{% trans 'Seasons only: episode names, one per line' %}"></textarea>
+          <textarea x-show="!isGroup()" class="w-full p-2 bg-[#39404b] rounded-md text-white" name="description" rows="3" placeholder="{% trans 'Description' %}"></textarea>
+          <input class="w-full p-2 bg-[#39404b] rounded-md text-white" x-show="!isGroup() && !['season', 'episode'].includes(mediaType)" name="tags" placeholder="{% trans 'Tags, separated by commas' %}">
+          <input class="w-full p-2 bg-[#39404b] rounded-md text-white" x-show="mediaType === 'episode'" x-cloak name="episode_name" placeholder="{% trans 'Episode name' %}">
+          <textarea class="w-full p-2 bg-[#39404b] rounded-md text-white" x-show="mediaType === 'season'" x-cloak name="episode_names" rows="4" placeholder="{% trans 'Episode names, one per line' %}"></textarea>
+        </div>
+
+        <div x-show="isGroup()" x-cloak class="space-y-3">
+          <input type="hidden" name="kind" :value="mediaType">
+          <input class="w-full p-2 bg-[#39404b] rounded-md text-white" name="name" placeholder="{% trans 'Name' %}">
+          <select class="w-full h-60 p-2 bg-[#39404b] rounded-md text-white" name="items" multiple>
+            {% for item in group_items %}<option value="{{ item.id }}" :hidden="mediaType === 'collection' && '{{ item.media_type }}' !== 'movie'" :disabled="mediaType === 'collection' && '{{ item.media_type }}' !== 'movie'">{{ item.title }} ({{ item.media_type }})</option>{% endfor %}
+          </select>
+          <p class="text-sm text-gray-400">{% trans "Hold Ctrl to pick several titles. Collections take movies only." %}</p>
         </div>
 
         <!-- Title field (TV, Movie, Anime, Manga, Game, Book) -->
@@ -359,7 +384,7 @@
         </div>
       </div>
 
-      <label class="block p-6 border-2 border-dashed border-gray-600 rounded-md text-center"
+      <label x-show="!isGroup()" class="block p-6 border-2 border-dashed border-gray-600 rounded-md text-center"
              ondragover="event.preventDefault()"
              ondrop="event.preventDefault(); this.querySelector('input').files = event.dataTransfer.files">
         {% trans "Drag an image here, or browse (replaces the image URL)" %}
@@ -373,16 +398,4 @@
     </div>
   </form>
   </div>
-  <form method="post" action="{% url 'create_group' %}" class="mt-8 p-6 bg-[#2a2f35] rounded-md space-y-3">
-    {% csrf_token %}
-    <h2 class="text-xl font-semibold">{% trans "New collection or franchise" %}</h2>
-    <input class="w-full p-2 bg-[#39404b] rounded-md" name="name" required placeholder="{% trans 'Name' %}">
-    <label class="mr-4"><input type="radio" name="kind" value="collection" checked> {% trans "Collection (movies)" %}</label>
-    <label><input type="radio" name="kind" value="franchise"> {% trans "Franchise (any media)" %}</label>
-    <select class="w-full h-60 p-2 bg-[#39404b] rounded-md" name="items" multiple required>
-      {% for item in group_items %}<option value="{{ item.id }}">{{ item.title }} ({{ item.media_type }})</option>{% endfor %}
-    </select>
-    <p class="text-sm text-gray-400">{% trans "Hold Ctrl to pick several titles." %}</p>
-    <button class="px-4 py-2 bg-indigo-600 rounded-md cursor-pointer">{% trans "Create" %}</button>
-  </form>
 {% endblock content %}
